@@ -1,0 +1,52 @@
+# One-command local stack: PostgreSQL + API + Console.
+#   cp .env.example .env   (optional: change POSTGRES_PASSWORD)
+#   docker compose up --build
+# Console: http://localhost:3000   API: http://localhost:4100/api
+# Trendyol integration stays OFF (all write/ingest flags false).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: zentra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zentra-local-only}
+      POSTGRES_DB: zentra_inventory
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zentra -d zentra_inventory"]
+      interval: 5s
+      retries: 20
+  api:
+    build: .
+    command: sh -c "npm run migrate && npm run dev:api"
+    environment:
+      DATABASE_URL: postgresql://zentra:${POSTGRES_PASSWORD:-zentra-local-only}@postgres:5432/zentra_inventory
+      HOST: 0.0.0.0
+      PORT: 4100
+      ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      SESSION_COOKIE_SECURE: "false"
+      SETUP_TOKEN_FILE: ../../.local/setup-token
+      TRENDYOL_WRITES_ENABLED: "false"
+      TRENDYOL_PRODUCTION_WRITES_ENABLED: "false"
+      TRENDYOL_MANAGED_WRITES_ENABLED: "false"
+      TRENDYOL_ORDER_INGEST_ENABLED: "false"
+      TRENDYOL_MANAGED_ORDER_INGEST_ENABLED: "false"
+    ports:
+      - "127.0.0.1:4100:4100"
+    volumes:
+      - local:/app/.local
+    depends_on:
+      postgres:
+        condition: service_healthy
+  console:
+    build: .
+    command: npm run dev --workspace @zentra/console -- --hostname 0.0.0.0
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4100/api
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+volumes:
+  pgdata:
+  local:

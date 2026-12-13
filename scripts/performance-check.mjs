@@ -1,0 +1,6 @@
+import {chromium} from '@playwright/test'
+import fs from 'node:fs/promises'
+const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1440,height:900}})
+await page.goto('http://127.0.0.1:5173/');await page.locator('[data-scene-ready="true"]').waitFor();await page.waitForTimeout(1000)
+const result=await page.evaluate(async()=>{const canvas=document.querySelector('canvas'),gl=canvas?.getContext('webgl2'),ext=gl?.getExtension('WEBGL_debug_renderer_info');const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown';const intervals=[];let last=performance.now();await new Promise(resolve=>{const frame=now=>{intervals.push(now-last);last=now;window.scrollBy({top:4,behavior:'instant'});if(intervals.length<180)requestAnimationFrame(frame);else resolve()};requestAnimationFrame(frame)});const sorted=intervals.slice(10).sort((a,b)=>a-b);return {renderer,viewport:[innerWidth,innerHeight],devicePixelRatio,method:'Headless Chromium, no video recording, requestAnimationFrame intervals during scroll (not GPU render time)',samples:sorted.length,medianMs:sorted[Math.floor(sorted.length*.5)],p95Ms:sorted[Math.floor(sorted.length*.95)],over50ms:sorted.filter(n=>n>50).length}})
+await fs.writeFile('evidence/performance.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));await browser.close()

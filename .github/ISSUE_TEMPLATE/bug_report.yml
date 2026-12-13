@@ -1,0 +1,25 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please never paste real credentials, customer data or marketplace API keys."
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: "Steps to reproduce, expected and actual result" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version / commit }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [API, Console, Stock / orders, Trendyol channel, Setup / Docker, Interop export, Other]
+  - type: textarea
+    id: env
+    attributes: { label: Environment, description: "OS, Node.js and PostgreSQL versions" }
+  - type: textarea
+    id: logs
+    attributes: { label: Logs, render: text }

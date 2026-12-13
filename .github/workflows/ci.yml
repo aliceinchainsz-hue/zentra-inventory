@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Privacy scan (paths, personal contact data, seller ids)
+        run: npm run privacy
+      - name: Windows desktop launcher tests
+        if: runner.os == 'Windows'
+        run: node --test scripts/desktop/desktop-launcher-core.test.mjs
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install PostgreSQL server binaries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          echo "PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: PostgreSQL integration suite (throw-away loopback clusters)
+        run: |
+          set -o pipefail
+          npm run test:integration | tee integration.log
+      - name: Show skipped optional groups
+        if: always()
+        run: |
+          echo "### Skipped optional integration groups" >> "$GITHUB_STEP_SUMMARY"
+          grep '"skippedGroup":true' integration.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || echo "- none" >> "$GITHUB_STEP_SUMMARY"
+
+  postgres-service:
+    # Migrations + interop export against the official PostgreSQL service container.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: zentra
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: zentra_inventory
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U zentra" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://zentra:ci-only@127.0.0.1:5432/zentra_inventory
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run export:interop > /dev/null
+
+  docker-compose:
+    # The local sandbox drops container-to-container traffic, so the compose stack is proven here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start PostgreSQL + API + Console
+        run: docker compose up --build -d
+      - name: Health checks (postgres, /api/health, console 200)
+        run: |
+          for i in $(seq 1 60); do docker compose exec -T postgres pg_isready -U zentra -d zentra_inventory && break; sleep 2; done
+          for i in $(seq 1 90); do curl -fsS http://127.0.0.1:4100/api/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:4100/api/health | grep -q '"ok":true'
+          for i in $(seq 1 90); do code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/); [ "$code" = 200 ] && break; sleep 2; done
+          test "$code" = 200
+      - name: Production images
+        run: |
+          docker build -f Dockerfile.production --target api -t zentra-inventory-api:ci .
+          docker build -f Dockerfile.production --target console -t zentra-inventory-console:ci .
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color | tail -200
+      - name: Stop
+        if: always()
+        run: docker compose down -v
+
+  e2e:
+    # Two Playwright targets. "application" talks to an intercepted synthetic API on
+    # http://127.0.0.1:4100; "secure-entry" (credential entry, managed queue writes) needs a
+    # secure context, so the console is built with the relative /api base and the specs serve
+    # it through an intercepted https://inventory.synthetic.invalid origin (no real TLS or network).
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [application, secure-entry]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/console
+      - name: Build console (application target, synthetic API URL)
+        if: matrix.target == 'application'
+        run: npm run build --workspace @zentra/console
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:4100/api
+      - name: Build console (secure-entry target, relative /api)
+        if: matrix.target == 'secure-entry'
+        run: npm run build --workspace @zentra/console
+        env:
+          NEXT_PUBLIC_API_URL: /api
+      - name: Playwright (${{ matrix.target }})
+        run: npx playwright test
+        working-directory: apps/console
+        env:
+          ZENTRA_E2E_CONSOLE_TARGET: ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-${{ matrix.target }}
+          path: apps/console/test-results

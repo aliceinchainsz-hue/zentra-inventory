@@ -1,0 +1,42 @@
+# Production images: compiled API (tsc -> dist) and a built Next.js console.
+#   docker build -f Dockerfile.production --target api -t zentra-inventory-api .
+#   docker build -f Dockerfile.production --target console \
+#     --build-arg NEXT_PUBLIC_API_URL=https://inventory.example.com/api -t zentra-inventory-console .
+# API:  docker run --env-file apps/api/.env -p 127.0.0.1:4100:4100 zentra-inventory-api
+#       (migrations: docker run --env-file apps/api/.env zentra-inventory-api node apps/api/dist/migrate.js)
+# Trendyol stays OFF unless the TRENDYOL_* flags are set explicitly.
+FROM node:24-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/console/package.json apps/console/package.json
+RUN npm ci --no-audit --no-fund
+COPY . .
+ARG NEXT_PUBLIC_API_URL=http://localhost:4100/api
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_TELEMETRY_DISABLED=1
+RUN npm run build && npm prune --omit=dev --no-audit --no-fund
+
+FROM node:24-bookworm-slim AS api
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=4100
+WORKDIR /app
+COPY --from=build /app/package.json /app/package-lock.json ./
+COPY --from=build /app/node_modules node_modules
+COPY --from=build /app/packages packages
+COPY --from=build /app/apps/api/package.json apps/api/package.json
+COPY --from=build /app/apps/api/dist apps/api/dist
+COPY --from=build /app/apps/api/migrations apps/api/migrations
+RUN mkdir -p /app/.local && chown node:node /app/.local
+USER node
+EXPOSE 4100
+# The container binds 0.0.0.0 so the port mapping works; publish it on loopback or behind a TLS proxy.
+CMD ["node", "apps/api/dist/main.js"]
+
+FROM node:24-bookworm-slim AS console
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+WORKDIR /app
+COPY --from=build /app/package.json /app/package-lock.json ./
+COPY --from=build /app/node_modules node_modules
+COPY --from=build /app/apps/console apps/console
+USER node
+EXPOSE 3000
+CMD ["node", "node_modules/next/dist/bin/next", "start", "apps/console", "--hostname", "0.0.0.0", "--port", "3000"]

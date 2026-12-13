@@ -1,0 +1,25 @@
+.receipt-history-modal { width: min(920px, calc(100vw - 32px)); }
+.receipt-history-modal button { min-height: 44px; }
+.receipt-history-modal h2:focus { outline: 2px solid var(--navy, #1b2639); outline-offset: 4px; }
+.receipt-history-modal .modal-top { gap: 16px; }
+.receipt-history-modal .modal-top > div { min-width: 0; }
+.receipt-history-modal .muted, .receipt-history-modal .eyebrow { color: #52606b; }
+.receipt-history-modal .notice { flex-wrap: wrap; justify-content: space-between; }
+.receipt-history-modal .notice p { flex: 1 1 220px; }
+.receipt-history-summary, .receipt-history-stock, .receipt-history-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 18px 0; }
+.receipt-history-summary dt, .receipt-history-stock dt, .receipt-history-options dt { font-size: 11px; color: #52606b; }
+.receipt-history-summary dd, .receipt-history-stock dd, .receipt-history-options dd { margin: 4px 0 0; line-height: 1.6; }
+.receipt-history-reason { padding: 16px; background: #f6f8f3; border: 1px solid var(--line, #e7e4de); border-radius: 8px; margin-bottom: 20px; }
+.receipt-history-reason p { margin-top: 8px; white-space: pre-wrap; line-height: 1.7; }
+.receipt-history-lines { display: flex; flex-direction: column; gap: 16px; }
+.receipt-history-line { border: 1px solid var(--line, #e7e4de); border-radius: 9px; padding: 18px; }
+.receipt-history-line > p { margin-top: 8px; font-size: 12px; line-height: 1.7; }
+.receipt-history-balance { padding: 12px 0; border-block: 1px solid var(--line, #e7e4de); }
+.receipt-history-issues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.receipt-history-issues h4 { margin: 0 0 8px; font-size: 12px; }
+.receipt-history-issues ul { margin: 0; padding-left: 18px; }
+.receipt-history-issues li, .receipt-history-issues p { font-size: 12px; line-height: 1.7; }
+.receipt-history-reference { color: #52606b; font-size: 11px; margin-bottom: 12px; }
+.receipt-history-modal p, .receipt-history-modal h3, .receipt-history-modal dt, .receipt-history-modal dd, .receipt-history-modal li { overflow-wrap: anywhere; }
+.receipt-history-options dt, .receipt-history-options dd { white-space: pre-wrap; }
+@media (max-width: 600px) { .receipt-history-modal .modal-top { flex-wrap: wrap; } .receipt-history-summary, .receipt-history-stock, .receipt-history-options, .receipt-history-issues { grid-template-columns: minmax(0, 1fr); } .receipt-history-line { padding: 14px; } }

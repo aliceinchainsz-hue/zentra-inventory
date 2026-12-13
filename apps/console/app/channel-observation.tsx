@@ -1,0 +1,6 @@
+import {dateTime,type Settings} from '../lib/domain';
+import {observationTime,type ChannelReadState} from '../lib/channel-observation';
+export function ChannelObservation({settings,acceptedAt,readState,now}:{settings:Settings;acceptedAt:string;readState:ChannelReadState;now:number}){
+ const job=observationTime(settings.trendyol.lastSuccess,now),worker=observationTime(settings.trendyol.heartbeat,now),read=observationTime(acceptedAt,now);
+ return <section className="channel-observation info-note standalone" aria-label="Kanal eşitleme gözlemi"><dl><div><dt>Son başarılı kanal işi</dt><dd>{job.known?`${dateTime(job.time!)} · ${job.label}`:'Doğrulanmış başarılı iş yok'}</dd></div><div><dt>Son worker gözlemi</dt><dd>{worker.known?`${dateTime(worker.time!)} · ${worker.label}${worker.fresh?'':' · Eski gözlem'}`:'Worker zamanı doğrulanamadı'}</dd></div><div><dt>Bu ekranın son veri okuması</dt><dd>{readState==='reading'?'Yeniden okunuyor…':readState==='failed'?'Son okuma başarısız; eski bilgi güncel sayılmaz':read.known?`${read.label}${read.fresh?'':' · Yenileme gerekli'}`:'Henüz doğrulanmadı'}</dd></div></dl><small>Başarılı iş ve worker zamanı, sağlayıcıdaki son ürün veya sipariş durumunun güncel olduğu anlamına gelmez.</small></section>;
+}

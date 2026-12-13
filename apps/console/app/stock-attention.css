@@ -1,0 +1,49 @@
+.stock-attention { min-width: 0; }
+.stock-attention-controls { padding: 0 22px 18px; }
+.stock-attention-search { display: flex; flex-direction: column; gap: 8px; max-width: 540px; font-size: 13px; font-weight: 600; }
+.stock-attention-search input { width: 100%; min-width: 0; min-height: 44px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface, #fff); color: inherit; font: inherit; }
+.stock-attention-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.stock-attention-filters button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; text-align: left; font: inherit; font-size: 12px; }
+.stock-attention-filters button[aria-pressed="true"] { background: #f2eee7; border-color: #78664a; }
+.stock-attention-filters button strong { flex-shrink: 0; font-size: 15px; }
+.stock-attention-note { color: var(--muted); font-size: 12px; line-height: 1.65; margin: 12px 0 0; }
+.stock-attention-rows { padding: 0 22px 8px; display: grid; gap: 14px; }
+.stock-attention-row { border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+.stock-attention-identity { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.stock-attention-identity > div { min-width: 0; }
+.stock-attention-identity h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.stock-attention-identity p { margin: 7px 0 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.stock-attention-status { flex-shrink: 0; font-size: 11px; padding: 5px 8px; border-radius: 5px; background: #f2f1ed; }
+.stock-attention-codes { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-size: 12px; overflow-wrap: anywhere; }
+.stock-attention-codes span { min-width: 0; }
+.stock-attention-codes b { color: var(--muted); font-weight: 500; margin-right: 5px; }
+.stock-attention-flags { display: flex; flex-wrap: wrap; gap: 8px; color: #98502e; font-size: 12px; margin-top: 10px; }
+.stock-attention-flags:empty { display: none; }
+.stock-attention-quantities { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 18px 0 10px; }
+.stock-attention-quantities dt { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.stock-attention-quantities dd { margin: 6px 0 0; font-size: 20px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stock-attention-history { min-height: 44px; text-align: left; }
+.stock-attention-empty { padding: 24px 22px; }
+.stock-attention-empty h3 { font-size: 15px; margin: 0; }
+.stock-attention-empty p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.stock-attention button:focus-visible, .stock-attention input:focus-visible { outline: 2px solid #78664a; outline-offset: 3px; }
+.stock-attention button:disabled { opacity: .5; }
+@media (max-width: 1000px) { .stock-attention-quantities { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .stock-attention-controls, .stock-attention-rows { padding-left: 16px; padding-right: 16px; }
+  .stock-attention-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stock-attention-row { padding: 14px; }
+  .stock-attention-quantities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stock-attention-identity { gap: 8px; }
+  .stock-attention-codes { flex-direction: column; }
+}
+
+/* Scoped stock text contrast and keyboard access; the global palette stays unchanged. */
+.stock-attention, #stock-history-panel { --muted: #56625c; }
+.stock-attention .eyebrow,
+#stock-history-panel .eyebrow,
+#stock-history-panel th,
+#stock-history-panel td small { color: var(--muted); }
+#stock-history-panel td:first-child small { font-size: 12px; line-height: 1.5; }
+#stock-history-panel .table-scroll[tabindex="0"] { min-width: 0; max-width: 100%; }
+#stock-history-panel .table-scroll[tabindex="0"]:focus-visible { outline: 2px solid #56625c; outline-offset: -2px; }

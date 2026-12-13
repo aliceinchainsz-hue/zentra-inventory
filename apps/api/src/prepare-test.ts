@@ -1,0 +1,15 @@
+import { randomBytes } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import pg from 'pg';
+import { settings, apiRoot } from './config.js';
+import { validateLocalDatabaseUrl } from './test-environment.js';
+validateLocalDatabaseUrl(settings.databaseUrl, 'zentra');
+const dbName=`zentra_test_${Date.now()}`;
+const pool=new pg.Pool({connectionString:settings.databaseUrl});
+await pool.query(`CREATE DATABASE ${dbName}`);await pool.end();
+const url=new URL(settings.databaseUrl);url.pathname=`/${dbName}`;
+const token=randomBytes(32).toString('hex');
+await writeFile(resolve(apiRoot,'../../.local/test-setup-token'),token);
+await writeFile(resolve(apiRoot,'../../.local/test-env.json'),JSON.stringify({databaseUrl:url.toString(),setupTokenFile:resolve(apiRoot,'../../.local/test-setup-token'),adminPassword:randomBytes(20).toString('hex'),databaseName:dbName}));
+console.log('İzole kabul testi veritabanı hazır; bağlantı bilgileri .local içinde saklandı.');

@@ -1,0 +1,43 @@
+import {test,expect,type Page,type Route} from '@playwright/test';
+import {createHash,randomUUID} from 'node:crypto';
+const local=`http://127.0.0.1:${process.env.ZENTRA_E2E_CONSOLE_PORT||3000}`,origin=local,apiOrigin=new URL(process.env.ZENTRA_REAL_API_URL||'http://127.0.0.1:4100/api').origin;
+const companyId='a7cb1858-1e5d-4a1d-a682-9d3f5d9cd3dd',actorId='fd41e773-5d28-4d2e-974c-4a50e4a8f756';
+const actor={id:actorId,name:'Synthetic owner',email:'synthetic@example.invalid',role:'admin'};
+const details='Trendyol hesap bağı ve dış erişim durumu';
+async function fixture(page:Page,{allowed=false,foreign=false,pending=false,wrongReceipt=false}={}){
+ const seen:string[]=[],errors:string[]=[],key=randomUUID(),body={paused:true};
+ const requestHash=createHash('sha256').update(JSON.stringify(body)).digest('hex');
+ const journal={format:'channel-operation-v1',actorId,companyId,operation:'queue-pause',key,body,requestHash};
+ if(pending)await page.addInitScript(value=>sessionStorage.setItem(`inventory.channel-operation.${value.companyId}.${value.actorId}`,JSON.stringify(value)),journal);
+ const headers={'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-headers':'Content-Type,X-CSRF-Token,Idempotency-Key','access-control-allow-methods':'GET,POST,OPTIONS'};
+ const reply=(r:Route,b:unknown,status=200)=>r.fulfill({status,json:b,headers});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{const r=route.request(),u=new URL(r.url());
+  if(u.origin===origin&&!u.pathname.startsWith('/api/'))return route.continue();
+  if(u.origin!==apiOrigin&&!(u.origin===origin&&u.pathname.startsWith('/api/'))){if(u.origin===local)return route.continue();seen.push('unexpected '+u.origin);return route.abort();}
+  if(r.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  const path=u.pathname.slice(4);seen.push(r.method()+' '+path);
+  if(r.method()!=='GET')return reply(route,{message:'No mutation is permitted in this fixture'},403);
+  if(path==='/auth/me')return reply(route,{user:actor,csrfToken:'synthetic-csrf'});
+  if(path==='/auth/status')return reply(route,{setupRequired:false});
+  if(path==='/company/profile')return reply(route,{productName:'Zentra Inventory',company:{id:companyId,slug:'default-company',displayName:'Default Company',accountKind:'owner-free'}});
+  if(path==='/dashboard')return reply(route,{products:0,variants:0,stockUnits:0,availableUnits:0,openIssues:0,pendingJobs:0});
+  if(path==='/settings/status')return reply(route,{environment:'synthetic',payment:{mode:'disabled'},trendyol:{configured:false,writesEnabled:false}});
+  if(path==='/backups/status')return reply(route,{available:false});
+  if(path==='/settings/trendyol/credential-entry')return reply(route,{available:false,companyId,reason:'SECURE_ENTRY_NOT_CONFIGURED'});
+  if(path==='/settings/trendyol/runtime')return reply(route,{available:false,bindingRequired:false,configurationActionsAllowed:allowed,identity:{companyId:foreign?randomUUID():companyId,environment:'stage',sellerId:'123'},state:null,queue:{paused:false,counts:{},heartbeat:null,lastSuccess:null}});
+  if(path===`/settings/trendyol/operations/queue-pause/${key}`)return reply(route,{operation:'queue-pause',key,companyId,state:'committed',requestHash:wrongReceipt?'0'.repeat(64):requestHash,result:{paused:true,providerContacted:false,recordsDeleted:false}});
+  if(path==='/sync/jobs')return reply(route,{items:[]});
+  if(path==='/users')return reply(route,{items:[{...actor,active:true}]});
+  if(['/products','/inventory/movements','/audit'].includes(path))return reply(route,{items:[],total:0,pageCursor:'synthetic.empty.one',nextCursor:null,asOf:'2026-10-08T16:00:00.000001Z'});
+  seen.push('unhandled '+path);return route.abort();
+ });
+ await page.goto(origin);await page.getByRole('navigation').getByRole('button',{name:'Ayarlar',exact:true}).click();
+ return{seen,errors,key,open:async()=>page.getByText(details,{exact:true}).click(),pane:page.getByRole('region',{name:'Trendyol bağlantısı ve erişim kapsamı'})};
+}
+test('runtime remains lazy and default approval gate exposes read-only status without POST',async({page})=>{const f=await fixture(page);expect(f.seen.filter(v=>v.includes('/settings/trendyol/runtime'))).toHaveLength(0);await f.open();await expect(f.pane.getByText(/Yalnız inceleme modu/)).toBeVisible();await expect(f.pane.getByRole('button',{name:'Yeni ürün aktarımını duraklat'})).toBeDisabled();expect(f.seen.filter(v=>v.startsWith('POST'))).toEqual([]);expect(f.errors).toEqual([]);});
+test('advertised approval cannot enable writes over an HTTP API transport',async({page})=>{const f=await fixture(page,{allowed:true});await f.open();await expect(f.pane.getByText(/Yalnız inceleme modu/)).toBeVisible();await expect(f.pane.getByRole('button',{name:'Yeni ürün aktarımını duraklat'})).toBeDisabled();expect(f.seen.filter(v=>v.startsWith('POST'))).toEqual([]);});
+test('foreign binding is rejected before configuration is offered',async({page})=>{const f=await fixture(page,{foreign:true});await f.open();await expect(f.pane.getByRole('alert')).toContainText('firma bağı uyuşmuyor');await expect(f.pane.getByRole('button',{name:'Yeni ürün aktarımını duraklat'})).toHaveCount(0);expect(f.seen.filter(v=>v.startsWith('POST'))).toEqual([]);});
+test('pending operation survives F5 and is reconciled by matching read-only receipt without resend',async({page})=>{const f=await fixture(page,{pending:true});await f.open();await expect(f.pane.getByRole('button',{name:'Sonucu salt okunur kontrol et'})).toBeVisible();await page.reload();await page.getByRole('navigation').getByRole('button',{name:'Ayarlar',exact:true}).click();await f.open();await f.pane.getByRole('button',{name:'Sonucu salt okunur kontrol et'}).click();await expect(f.pane.getByText(/Yerel işlem makbuzu doğrulandı/)).toBeVisible();expect(f.seen.filter(v=>v.startsWith('POST'))).toEqual([]);expect(await page.evaluate(()=>sessionStorage.getItem(`inventory.channel-operation.${'a7cb1858-1e5d-4a1d-a682-9d3f5d9cd3dd'}.${'fd41e773-5d28-4d2e-974c-4a50e4a8f756'}`))).toBeNull();});
+test('wrong receipt preserves pending reference and never resends',async({page})=>{const f=await fixture(page,{pending:true,wrongReceipt:true});await f.open();await f.pane.getByRole('button',{name:'Sonucu salt okunur kontrol et'}).click();await expect(f.pane.getByText(/asıl niyetle uyuşmuyor/)).toBeVisible();await expect(f.pane.getByRole('button',{name:'Sonucu salt okunur kontrol et'})).toBeVisible();expect(f.seen.filter(v=>v.startsWith('POST'))).toEqual([]);});
+test('queue controls remain read-only without separate server approval',async({page})=>{const f=await fixture(page);await page.getByRole('navigation').getByRole('button',{name:'Senkronizasyon',exact:true}).click();await page.getByText('Seçili kuyruk işleri ve aktarımı duraklatma',{exact:true}).click();const panel=page.getByRole('region',{name:'Seçili kuyruk işlemleri'});await expect(panel.getByText(/Yalnız inceleme modu/)).toBeVisible();await expect(panel.getByRole('button',{name:/yeniden sıraya al/})).toBeDisabled();await expect(panel.getByRole('button',{name:/gönderilmemiş işi durdur/})).toBeDisabled();expect(f.seen.filter(v=>v.startsWith('POST'))).toEqual([]);});

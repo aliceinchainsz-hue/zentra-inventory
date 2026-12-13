@@ -1,0 +1,18 @@
+export type SaleOpsFields={invoiceNumber:string|null;invoiceDate:string|null;shippingState:'not_prepared'|'prepared'|'shipped'|'delivered';carrier:string|null;trackingNumber:string|null;shippedDate:string|null};
+export type SaleOpsSnapshot=SaleOpsFields&{saleId:string;version:number;updatedAt:string|null};
+export type SaleOpsReceipt={ok:true;actorId:string;saleId:string;idempotencyKey:string;requestHash:string;reason:string;changed:boolean;before:SaleOpsSnapshot;after:SaleOpsSnapshot;providerContacted:false;stockChanged:false};
+const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
+const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const text=(v:unknown,max:number)=>v===null||typeof v==='string'&&v.length>0&&v.length<=max&&v.trim()===v;
+const date=(v:unknown)=>v===null||typeof v==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v)&&Number(v.slice(0,4))>0&&Number.isFinite(Date.parse(v+'T00:00:00.000Z'))&&new Date(v+'T00:00:00.000Z').toISOString().slice(0,10)===v;
+export const opsNames=['invoiceNumber','invoiceDate','shippingState','carrier','trackingNumber','shippedDate'] as const;
+export const shippingLabels={not_prepared:'Hazırlanmadı',prepared:'Hazırlandı',shipped:'Gönderildi',delivered:'Teslim edildi'};
+export function readSaleOps(value:unknown,saleId:string):SaleOpsSnapshot{
+ if(!object(value)||!uuid(value.saleId)||value.saleId!==saleId||Object.keys(value).sort().join(',')!=='carrier,invoiceDate,invoiceNumber,saleId,shippedDate,shippingState,trackingNumber,updatedAt,version'||!text(value.invoiceNumber,80)||!date(value.invoiceDate)||!text(value.carrier,80)||!text(value.trackingNumber,120)||!date(value.shippedDate)||typeof value.shippingState!=='string'||!Object.hasOwn(shippingLabels,value.shippingState)||!Number.isSafeInteger(value.version)||Number(value.version)<0||Number(value.version)>2147483647||!(value.updatedAt===null||typeof value.updatedAt==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(value.updatedAt)&&Number.isFinite(Date.parse(value.updatedAt))))throw new Error('Manuel kayıt yanıtı doğrulanamadı.');
+ if((value.invoiceNumber===null)!==(value.invoiceDate===null)||(value.version===0)!==(value.updatedAt===null)||(['shipped','delivered'].includes(value.shippingState)&&!(value.carrier&&value.trackingNumber&&value.shippedDate)))throw new Error('Manuel kayıt alanları tutarsız.');return value as SaleOpsSnapshot;
+}
+export function readSaleOpsReceipt(value:unknown,actorId:string,saleId:string,key:string,signature:string):SaleOpsReceipt{
+ if(!object(value)||Object.keys(value).sort().join(',')!=='actorId,after,before,changed,idempotencyKey,ok,providerContacted,reason,requestHash,saleId,stockChanged'||value.ok!==true||value.actorId!==actorId||value.saleId!==saleId||value.idempotencyKey!==key||value.requestHash!==signature||typeof value.reason!=='string'||value.reason.trim().length<3||value.reason.length>500||typeof value.changed!=='boolean'||value.providerContacted!==false||value.stockChanged!==false)throw new Error('Manuel işlem makbuzu doğrulanamadı.');
+ const before=readSaleOps(value.before,saleId),after=readSaleOps(value.after,saleId);if(after.version!==before.version+(value.changed?1:0)||value.changed!==opsNames.some(name=>before[name]!==after[name]))throw new Error('Manuel işlem sürümü doğrulanamadı.');return value as SaleOpsReceipt;
+}
+export function saleOpsIntent(value:SaleOpsFields,reason:string):SaleOpsFields&{reason:string}{return {invoiceNumber:value.invoiceNumber,invoiceDate:value.invoiceDate,shippingState:value.shippingState,carrier:value.carrier,trackingNumber:value.trackingNumber,shippedDate:value.shippedDate,reason:reason.trim()};}

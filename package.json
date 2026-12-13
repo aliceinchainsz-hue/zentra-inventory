@@ -1,0 +1,37 @@
+{
+  "name": "zentra-inventory",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Zentra Inventory: open-source product, stock and marketplace channel management (PostgreSQL + NestJS API + Next.js console).",
+  "workspaces": [
+    "apps/api",
+    "apps/console"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node scripts/run-unit-tests.mjs",
+    "test:integration": "node scripts/test-integration.mjs",
+    "test:api": "npm run test --workspace @zentra/api",
+    "test:console": "npm run test --workspace @zentra/console",
+    "test:e2e": "npm run test:e2e --workspace @zentra/console",
+    "typecheck": "npm run typecheck --workspace @zentra/api && npm run typecheck --workspace @zentra/console",
+    "build": "npm run build --workspace @zentra/api && npm run build --workspace @zentra/console",
+    "check": "npm run typecheck && npm test && npm run privacy",
+    "privacy": "node scripts/privacy-scan.mjs",
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "npm run dev --workspace @zentra/api",
+    "dev:console": "npm run dev --workspace @zentra/console",
+    "worker": "npm run worker --workspace @zentra/api",
+    "migrate": "npm run migrate --workspace @zentra/api",
+    "export:interop": "npm run export:interop --workspace @zentra/api --"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aliceinchainsz-hue/zentra-inventory.git"
+  }
+}

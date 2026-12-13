@@ -1,0 +1,10 @@
+.staff-paging { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 22px; border-top: 1px solid var(--line, #e7e4de); min-width: 0; }
+.staff-list-status { flex: 1 1 190px; color: var(--muted, #777); font-size: 12px; overflow-wrap: anywhere; }
+.staff-paging nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.staff-paging button,
+.staff-paging button.button { min-height: 44px; }
+.staff-paging button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.staff-paging .notice { flex-basis: 100%; margin: 0; }
+.staff-list-loading { padding: 24px; color: var(--muted, #777); }
+.issue-resolution { padding: 20px 22px; border-top: 1px solid var(--line, #e7e4de); }
+@media (max-width: 600px) { .staff-paging { padding: 14px 16px; } .staff-paging nav { width: 100%; } .staff-paging button { flex: 1 1 auto; } }

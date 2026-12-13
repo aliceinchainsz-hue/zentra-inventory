@@ -1,0 +1,17 @@
+.price-editor-modal { width: min(760px, calc(100vw - 32px)); }
+.price-editor-modal button { min-height: 44px; }
+.price-editor-modal .muted, .price-editor-modal .eyebrow, .price-editor-modal .field > small { color: #52606b; }
+.price-editor-modal .modal-top > div { min-width: 0; }
+.price-editor-modal p, .price-editor-modal dd, .price-editor-modal span { overflow-wrap: anywhere; }
+.price-editor-options { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+.price-editor-review, .price-editor-notice { font-size: 12px; line-height: 1.8; }
+.price-editor-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.price-editor-fields legend { font-size: 12px; margin-bottom: 12px; }
+.price-editor-modal .info-note { margin: 0; color: #52606b; }
+.price-editor-result p { margin-top: 10px; font-size: 12px; line-height: 1.8; }
+.price-editor-result h3:focus { outline: 2px solid var(--navy, #1b2639); outline-offset: 4px; }
+.price-editor-result dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.price-editor-result dt { font-size: 11px; color: #52606b; }
+.price-editor-result dd { margin: 6px 0 0; line-height: 1.7; }
+.price-editor-modal .modal-footer { flex-wrap: wrap; }
+@media (max-width: 600px) { .price-editor-modal .modal-top { flex-wrap: wrap; } .price-editor-modal .form-grid, .price-editor-result dl { grid-template-columns: minmax(0, 1fr); } .price-editor-modal .modal-footer button { flex: 1 1 180px; white-space: normal; } }

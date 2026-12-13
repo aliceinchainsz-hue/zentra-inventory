@@ -1,0 +1,415 @@
+/*
+ * Zentra Inventory console theme layer.
+ * Neutral default palette for the open-source build. Deployments can override
+ * the --brand-* custom properties below; no remote assets or third-party logos are used.
+ */
+
+body.zentra-console {
+  --brand-primary: #1f4e79;
+  --brand-primary-hover: #173a5a;
+  --brand-alternate: #cfe0f1;
+  --brand-soft: #edf3f9;
+  --brand-paper: #f7f9fb;
+  --brand-charcoal: #242424;
+  --brand-neutral: #767676;
+  --ink: var(--brand-charcoal);
+  --muted: #675e6c;
+  --paper: var(--brand-paper);
+  --line: #e6dfe9;
+  --navy: var(--brand-primary);
+  --green: #286146;
+  --red: #a12f2f;
+  --radius: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+.zentra-console h1 {
+  font-size: clamp(29px, 2.5vw, 37px);
+  font-weight: 700;
+  letter-spacing: -1.1px;
+  line-height: 1.2;
+}
+
+.zentra-console h2 { font-weight: 700; letter-spacing: -.45px; }
+.zentra-console .muted { color: var(--muted); }
+.zentra-console .eyebrow {
+  color: var(--brand-primary);
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  line-height: 1.6;
+}
+
+.zentra-console .wordmark {
+  color: var(--brand-primary);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 2.1px;
+}
+
+.zentra-console .wordmark span {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  line-height: 1.6;
+}
+
+.zentra-console button:focus-visible,
+.zentra-console a:focus-visible,
+.zentra-console [tabindex="0"]:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 3px;
+}
+
+.zentra-console input:focus,
+.zentra-console textarea:focus,
+.zentra-console select:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px #1f4e791f;
+}
+
+.zentra-console .sidebar {
+  width: 240px;
+  padding: 35px 18px 24px;
+  background: #fff;
+  border-right-color: var(--line);
+}
+
+.zentra-console .sidebar > .wordmark { padding: 0 18px; }
+.zentra-console .sidebar nav { margin-top: 44px; gap: 7px; }
+.zentra-console .nav-item {
+  min-height: 49px;
+  padding: 13px 16px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #5e5466;
+  transition: color .15s ease, background-color .15s ease;
+}
+
+.zentra-console .nav-item:hover { color: var(--brand-primary); background: #faf5f9; }
+.zentra-console .nav-item.active {
+  color: var(--brand-primary);
+  background: var(--brand-soft);
+  box-shadow: inset 3px 0 0 var(--brand-primary);
+  font-weight: 700;
+}
+
+.zentra-console .nav-item b {
+  background: #f9e4d1;
+  color: #854313;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+  padding: 3px 6px;
+}
+
+.zentra-console .sidebar-bottom { padding: 22px 12px 0; }
+.zentra-console .workspace { padding-top: 22px; }
+.zentra-console .workspace-avatar,
+.zentra-console .user-avatar { color: var(--brand-primary); background: var(--brand-soft); }
+.zentra-console .workspace strong { font-size: 12px; color: var(--ink); }
+.zentra-console .workspace small { font-size: 11px; color: var(--muted); }
+.zentra-console .sidebar-bottom > p { font-size: 11px; color: var(--muted); line-height: 1.6; }
+.zentra-console .main-shell { margin-left: 240px; width: calc(100% - 240px); }
+.zentra-console .topbar { min-height: 80px; height: auto; padding: 20px 36px; background: #fff; }
+.zentra-console .breadcrumb { color: var(--muted); font-size: 12px; }
+.zentra-console .breadcrumb span { color: #9d8fa5; }
+.zentra-console .breadcrumb strong { color: var(--ink); font-weight: 600; }
+.zentra-console .topbar-right { gap: 16px; }
+.zentra-console .topbar-right > .text-button { font-size: 12px; }
+.zentra-console .main-content { max-width: 1560px; padding: 36px; }
+.zentra-console .page-heading { margin-bottom: 30px; }
+.zentra-console .page-heading .muted { font-size: 14px; line-height: 1.7; margin-top: 11px; }
+.zentra-console .heading-actions { gap: 10px; }
+
+.zentra-console .button {
+  min-height: 44px;
+  border-radius: 9px;
+  padding: 11px 17px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.zentra-console .button.primary { background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; }
+.zentra-console .button.primary:hover:not(:disabled) { background: var(--brand-primary-hover); border-color: var(--brand-primary-hover); }
+.zentra-console .button.secondary { border-color: #d9cfe0; color: var(--brand-primary); background: #fff; }
+.zentra-console .button.secondary:hover:not(:disabled) { background: var(--brand-soft); border-color: #cdb9d8; }
+.zentra-console .small-button { min-height: 38px; font-size: 12px; padding: 8px 12px; }
+.zentra-console .text-button { font-size: 12px; color: var(--brand-primary); font-weight: 600; line-height: 1.5; }
+.zentra-console .icon-button { color: #67566f; }
+.zentra-console .icon-button:hover { background: var(--brand-soft); }
+.zentra-console .badge { font-size: 11px; line-height: 1.5; padding: 5px 9px; border-radius: 6px; color: #5e5365; background: #f1ecf4; }
+.zentra-console .badge.success { color: #24573f; background: #eaf5ee; }
+.zentra-console .badge.warning { color: #794411; background: #fff0d9; }
+.zentra-console .badge.danger { color: #8e2929; background: #fdecec; }
+.zentra-console .notice { font-size: 13px; line-height: 1.7; border-radius: 11px; }
+.zentra-console .notice.error { color: #8e2929; background: #fff0f0; border-color: #efcbcb; }
+.zentra-console .notice.success { color: #24573f; background: #edf7f0; border-color: #cfe7d7; }
+
+.zentra-console .stats-grid { gap: 18px; }
+.zentra-console .stat-card { padding: 24px; box-shadow: 0 4px 18px #4a2d5c04; }
+.zentra-console .stat-label { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.zentra-console .stat-label svg { color: var(--brand-primary); }
+.zentra-console .stat-card > strong { font-size: 36px; font-weight: 600; color: var(--brand-primary); margin: 17px 0 8px; }
+.zentra-console .stat-card > small { display: block; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.zentra-console .overview-grid { gap: 22px; }
+.zentra-console .panel { border-color: var(--line); box-shadow: 0 4px 18px #4a2d5c03; }
+.zentra-console .panel-heading { padding: 24px; align-items: center; }
+.zentra-console .panel-heading .eyebrow { font-size: 10px; margin-bottom: 7px; }
+.zentra-console .panel-heading h2 { font-size: 19px; }
+.zentra-console .panel-heading .small { font-size: 11px; line-height: 1.6; }
+.zentra-console .channel-row { margin-inline: 24px; padding: 22px 0; border-color: var(--line); }
+.zentra-console .channel-info h3 { font-size: 14px; }
+.zentra-console .channel-info p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.zentra-console .channel-icon.navy { color: var(--brand-primary); background: var(--brand-soft); }
+.zentra-console .channel-icon.orange { background: #fff0df; color: #aa561d; }
+.zentra-console .info-note { margin-inline: 24px; color: #5f5367; background: #faf6fc; border-color: var(--line); font-size: 12px; line-height: 1.8; }
+.zentra-console .info-note.standalone { margin-inline: 0; background: #f5eef8; border-color: #e4d9eb; }
+.zentra-console .info-note strong { color: var(--brand-primary); }
+.zentra-console .editorial-card { background: var(--brand-soft); padding: 28px; }
+.zentra-console .editorial-card h2 { color: var(--brand-primary); font-family: Georgia, 'Times New Roman', serif; font-size: 31px; line-height: 1.25; font-weight: 400; max-width: 340px; }
+.zentra-console .editorial-card > p:not(.eyebrow) { color: #5c4867; font-size: 13px; line-height: 1.8; max-width: 360px; }
+.zentra-console .editorial-card > .text-button { color: var(--brand-primary); font-size: 12px; }
+.zentra-console .editorial-mark { color: #e5cddd; font-size: 210px; bottom: -22px; right: 15px; }
+
+.zentra-console table { font-size: 13px; }
+.zentra-console th { padding: 15px 22px; color: #64556c; background: #faf6fc; font-size: 11px; font-weight: 600; letter-spacing: .25px; border-color: var(--line); }
+.zentra-console td { padding: 18px 22px; color: #51485a; border-color: #eee8f1; }
+.zentra-console td strong { font-size: 13px; color: var(--ink); font-weight: 600; }
+.zentra-console td small { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.zentra-console td .badge { font-size: 11px; }
+.zentra-console .table-actions { gap: 14px; }
+.zentra-console .quantity-pill { color: #24573f; background: #eaf5ee; min-width: 32px; }
+.zentra-console .quantity-pill.empty-stock { color: #794411; background: #fff0d9; }
+.zentra-console .list-toolbar { padding: 20px 24px; }
+.zentra-console .search-box { color: var(--muted); }
+.zentra-console .search-box input { font-size: 13px; color: var(--ink); }
+.zentra-console .search-box input::placeholder { color: var(--muted); }
+.zentra-console .search-box:focus-within { border-radius: 6px; outline: 2px solid var(--brand-primary); outline-offset: 5px; }
+.zentra-console .empty { padding: 52px 24px 56px; }
+.zentra-console .empty-icon { color: var(--brand-primary); background: var(--brand-soft); }
+.zentra-console .empty h3 { font-size: 18px; font-weight: 600; }
+.zentra-console .empty p { font-size: 13px; color: var(--muted); max-width: 420px; line-height: 1.8; }
+.zentra-console .product-summary { padding: 24px; }
+.zentra-console .product-thumb { background: var(--brand-soft); color: #80628e; }
+.zentra-console .product-title { color: var(--ink); font-size: 14px; line-height: 1.6; }
+.zentra-console .product-name p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.zentra-console .product-name > small { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.zentra-console .product-meta { width: 135px; }
+.zentra-console .product-badges { width: 140px; }
+.zentra-console .price { color: var(--brand-primary); font-size: 14px; }
+.zentra-console .product-details { background: #fdfbfe; }
+.zentra-console .product-description { color: #51485a; font-size: 13px; line-height: 1.7; }
+.zentra-console .product-details th,
+.zentra-console .product-details td { padding: 14px 16px; }
+.zentra-console .detail-list > div { font-size: 13px; padding-block: 18px; }
+.zentra-console .detail-list dt { color: var(--muted); }
+.zentra-console .footer { color: var(--muted); font-size: 11px; line-height: 1.7; }
+.zentra-console .footer > span:first-child { color: var(--brand-primary); }
+.zentra-console .staff-list-status,
+.zentra-console .staff-list-loading { color: var(--muted); font-size: 12px; }
+
+.zentra-console .connection-screen { background: var(--paper); gap: 24px; }
+.zentra-console .connection-screen .muted { max-width: 550px; font-size: 14px; }
+.zentra-console .connection-screen > small { font-size: 12px; color: var(--muted); }
+.zentra-console .loading-dot { background: var(--brand-primary); }
+.zentra-console .login-shell { background: #fff; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.zentra-console .login-story { background: var(--brand-primary); color: #fff; padding: 54px 62px; }
+.zentra-console .login-story .wordmark { color: #fff; }
+.zentra-console .login-story .wordmark span { color: #f1d7e7; }
+.zentra-console .login-story .eyebrow { color: var(--brand-alternate); font-size: 11px; }
+.zentra-console .login-story h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(44px, 4.8vw, 70px); font-weight: 400; line-height: 1.15; letter-spacing: -2px; margin: 23px 0; }
+.zentra-console .login-story > div > p:not(.eyebrow) { color: #f8eaf2; font-size: 16px; line-height: 1.8; }
+.zentra-console .login-story > small { color: #f1d7e7; font-size: 11px; line-height: 1.6; }
+.zentra-console .login-story:after { color: #75458f; font-size: 640px; right: -100px; bottom: -145px; opacity: .65; }
+.zentra-console .login-panel { padding: 46px; }
+.zentra-console .login-card { max-width: 410px; }
+.zentra-console .login-card h2 { color: var(--ink); font-size: 29px; line-height: 1.3; letter-spacing: -.8px; margin-bottom: 14px; }
+.zentra-console .login-card > .muted { font-size: 13px; line-height: 1.8; margin-bottom: 27px; }
+.zentra-console .login-eyebrow { margin-top: 28px; }
+.zentra-console .login-refresh { color: var(--brand-primary); font-size: 12px; line-height: 1.5; margin-top: 22px; }
+.zentra-console .field > span { color: #504257; font-size: 13px; font-weight: 600; }
+.zentra-console .field > small { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.zentra-console .field input,
+.zentra-console .field textarea,
+.zentra-console .field select { border-color: #d9cfe0; border-radius: 9px; min-height: 44px; padding: 12px 13px; font-size: 14px; color: var(--ink); }
+.zentra-console .field input::placeholder,
+.zentra-console .field textarea::placeholder { color: var(--muted); font-size: 13px; }
+.zentra-console .field input[readonly] { color: #5f5367; background: #f8f4fa; }
+.zentra-console .modal { border-color: var(--line); box-shadow: 0 22px 90px #40214d33; }
+.zentra-console .modal::backdrop { background: #2c143b66; }
+.zentra-console .modal-top { border-color: var(--line); padding: 28px 30px 24px; }
+.zentra-console .modal-top .muted { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.zentra-console .modal-top .eyebrow { color: var(--brand-primary); font-size: 10px; }
+.zentra-console .modal-top h2 { font-size: 25px; }
+.zentra-console .modal-content { padding: 26px 30px; }
+.zentra-console .modal-content .info-note { margin-inline: 0; }
+.zentra-console .modal-footer { background: #fbf8fc; border-color: var(--line); padding: 20px 30px; }
+.zentra-console .section-heading .small { color: var(--muted); font-size: 12px; }
+.zentra-console .variant-fieldset { background: #fdfbfe; border-color: var(--line); border-radius: 11px; }
+.zentra-console .variant-fieldset legend { color: var(--brand-primary); font-size: 12px; }
+.zentra-console .mini-stats { background: var(--brand-soft); }
+.zentra-console .mini-stats > span { color: #5c4867; font-size: 12px; }
+.zentra-console .mini-stats strong { color: var(--brand-primary); font-size: 23px; }
+
+@media (min-width: 1600px) {
+  .zentra-console .main-content { padding: 42px 48px; }
+  .zentra-console .topbar { padding-inline: 48px; }
+}
+
+@media (max-width: 1200px) {
+  .zentra-console .sidebar { width: 212px; padding-inline: 12px; }
+  .zentra-console .sidebar > .wordmark { padding-inline: 12px; font-size: 25px; }
+  .zentra-console .main-shell { margin-left: 212px; width: calc(100% - 212px); }
+  .zentra-console .main-content { padding: 28px 24px; }
+  .zentra-console .topbar { padding-inline: 24px; }
+  .zentra-console .stat-card { padding: 21px 18px; }
+  .zentra-console .stat-label { font-size: 11px; }
+  .zentra-console .product-meta { width: 110px; }
+  .zentra-console .product-badges { width: 128px; }
+  .zentra-console .login-story { padding: 46px 40px; }
+  .zentra-console .login-panel { padding: 40px 30px; }
+}
+
+@media (max-width: 950px) {
+  .zentra-console .sidebar { width: 100px; padding-inline: 8px; padding-top: 28px; }
+  .zentra-console .sidebar > .wordmark { padding: 0; font-size: 16px; letter-spacing: .8px; }
+  .zentra-console .sidebar nav { margin-top: 38px; gap: 8px; }
+  .zentra-console .nav-item { flex-direction: column; justify-content: center; gap: 7px; padding: 11px 4px; min-height: 65px; }
+  .zentra-console .nav-item > span { display: block; font-size: 10px; line-height: 1.3; text-align: center; }
+  .zentra-console .nav-item b { position: absolute; margin-left: 30px; margin-top: -37px; font-size: 10px; }
+  .zentra-console .main-shell { margin-left: 100px; width: calc(100% - 100px); }
+  .zentra-console .sidebar-bottom { padding: 0; }
+  .zentra-console .topbar-right { gap: 12px; }
+  .zentra-console .topbar-right > .badge { font-size: 11px; }
+  .zentra-console .overview-grid { grid-template-columns: 1fr; }
+  .zentra-console .product-meta { width: auto; }
+  .zentra-console .product-badges { width: auto; }
+  .zentra-console .editorial-card h2 { max-width: none; }
+  .zentra-console .login-story { padding: 40px 28px; }
+  .zentra-console .login-story h1 { font-size: 49px; }
+  .zentra-console .login-story > div > p:not(.eyebrow) { font-size: 14px; }
+  .zentra-console .login-panel { padding: 36px 24px; }
+  .zentra-console .login-card h2 { font-size: 26px; }
+}
+
+@media (max-width: 650px) {
+  .zentra-console .sidebar { width: 100%; height: 76px; padding: 0; inset: auto 0 0; background: #fff; border-top-color: var(--line); box-shadow: 0 -5px 20px #40214d08; }
+  .zentra-console .sidebar > .wordmark,
+  .zentra-console .sidebar-bottom { display: none; }
+  .zentra-console .sidebar > .company-profile { display: flex; align-items: center; flex: 0 0 52px; min-width: 0; gap: 9px; padding: 8px 17px; overflow-x: auto; white-space: nowrap; }
+  .zentra-console .sidebar > .company-profile > * { flex-shrink: 0; }
+  .zentra-console .sidebar nav { display: flex; flex-direction: row; flex: 0 0 76px; height: 76px; margin: 0; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; }
+  .zentra-console .nav-item { flex: 1 0 72px; min-width: 72px; min-height: 76px; padding: 9px 5px; border-radius: 0; gap: 6px; }
+  .zentra-console .nav-item > span { font-size: 10px; line-height: 1.3; white-space: nowrap; }
+  .zentra-console .nav-item > svg { width: 20px; height: 20px; }
+  .zentra-console .nav-item.active { box-shadow: inset 0 3px 0 var(--brand-primary); }
+  .zentra-console .nav-item b { margin-left: 29px; margin-top: -31px; }
+  .zentra-console .main-shell { width: 100%; margin-left: 0; padding-bottom: calc(142px + env(safe-area-inset-bottom, 0px)); }
+  .zentra-console .sidebar { padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(129px + env(safe-area-inset-bottom, 0px)); }
+  .zentra-console .topbar { padding: 15px 17px; min-height: 72px; }
+  .zentra-console .topbar-right { gap: 11px; }
+  .zentra-console .topbar-right > .badge { font-size: 10px; white-space: normal; max-width: 235px; }
+  .zentra-console .user-avatar { flex-shrink: 0; width: 31px; height: 31px; }
+  .zentra-console .topbar-right > .text-button { font-size: 12px; flex-shrink: 0; }
+  .zentra-console .main-content { padding: 25px 17px; }
+  .zentra-console h1 { font-size: 29px; line-height: 1.22; letter-spacing: -.8px; }
+  .zentra-console .page-heading { margin-bottom: 24px; }
+  .zentra-console .page-heading .muted { font-size: 13px; max-width: none; }
+  .zentra-console .page-heading .eyebrow { font-size: 10px; }
+  .zentra-console .heading-actions { margin-top: 19px; gap: 9px; flex-wrap: wrap; }
+  .zentra-console .heading-actions .button { min-height: 42px; font-size: 12px; padding: 10px 14px; }
+  .zentra-console .stats-grid { gap: 11px; margin-bottom: 19px; }
+  .zentra-console .stat-card { padding: 18px 15px; }
+  .zentra-console .stat-label { font-size: 11px; min-height: 33px; }
+  .zentra-console .stat-card > strong { font-size: 31px; margin-top: 13px; }
+  .zentra-console .stat-card > small { font-size: 10px; line-height: 1.6; }
+  .zentra-console .overview-grid { gap: 19px; margin-bottom: 19px; }
+  .zentra-console .panel { margin-bottom: 19px; }
+  .zentra-console .panel-heading { padding: 21px 18px; gap: 12px; flex-wrap: wrap; }
+  .zentra-console .panel-heading h2 { font-size: 18px; }
+  .zentra-console .panel-heading .text-button { font-size: 12px; }
+  .zentra-console .panel-heading > .small { font-size: 11px; max-width: none; text-align: left; }
+  .zentra-console .channel-row { margin-inline: 18px; padding: 20px 0; gap: 11px; flex-wrap: wrap; }
+  .zentra-console .channel-info { min-width: 180px; }
+  .zentra-console .channel-info h3 { font-size: 13px; }
+  .zentra-console .channel-info p { font-size: 11px; line-height: 1.6; max-width: none; }
+  .zentra-console .channel-row > .badge { margin-left: 46px; font-size: 11px; }
+  .zentra-console .channel-icon { width: 35px; height: 35px; }
+  .zentra-console .info-note { margin-inline: 18px; font-size: 12px; padding: 14px 15px; }
+  .zentra-console .info-note.standalone { margin-inline: 0; }
+  .zentra-console .editorial-card { padding: 25px 22px; }
+  .zentra-console .editorial-card h2 { font-size: 30px; }
+  .zentra-console .editorial-card > p:not(.eyebrow) { max-width: 100%; font-size: 13px; }
+  .zentra-console .editorial-card > .text-button { font-size: 12px; }
+  .zentra-console th { padding: 14px 16px; font-size: 11px; }
+  .zentra-console td { padding: 17px 16px; font-size: 13px; }
+  .zentra-console .list-toolbar { padding: 18px; gap: 16px; }
+  .zentra-console .search-box input { font-size: 14px; }
+  .zentra-console .empty { padding: 44px 20px 48px; }
+  .zentra-console .empty p { font-size: 13px; }
+  .zentra-console .product-summary { padding: 20px 18px; gap: 13px; }
+  .zentra-console .product-name { min-width: 0; flex-basis: calc(100% - 67px); }
+  .zentra-console .product-title { font-size: 14px; }
+  .zentra-console .product-name p { font-size: 11px; }
+  .zentra-console .product-name > small { font-size: 10px; }
+  .zentra-console .product-meta { margin-left: 0; }
+  .zentra-console .product-badges { margin-left: auto; }
+  .zentra-console .product-summary > .button { min-height: 42px; font-size: 12px; }
+  .zentra-console .product-details { padding-inline: 18px; }
+  .zentra-console .product-details th,
+  .zentra-console .product-details td { padding: 13px 14px; }
+  .zentra-console .product-actions { gap: 12px; }
+  .zentra-console .product-actions > .text-button { min-height: 40px; }
+  .zentra-console .detail-list { padding-inline: 18px; }
+  .zentra-console .detail-list > div { font-size: 12px; align-items: flex-start; }
+  .zentra-console .detail-list dd { max-width: 60%; }
+  .zentra-console .footer { font-size: 11px; margin-top: 22px; padding-bottom: 5px; }
+  .zentra-console .login-shell { display: block; min-height: 100vh; }
+  .zentra-console .login-story { display: flex; min-height: 248px; padding: 28px 26px; gap: 25px; }
+  .zentra-console .login-story > .wordmark { font-size: 25px; }
+  .zentra-console .login-story > .wordmark span { font-size: 8px; }
+  .zentra-console .login-story h1 { font-size: 37px; line-height: 1.15; letter-spacing: -1.2px; margin: 12px 0; }
+  .zentra-console .login-story h1 br { display: none; }
+  .zentra-console .login-story > div > p:not(.eyebrow) { display: block; font-size: 13px; line-height: 1.7; }
+  .zentra-console .login-story > div > p:not(.eyebrow) br { display: none; }
+  .zentra-console .login-story .eyebrow { font-size: 9px; letter-spacing: 1.2px; margin-bottom: 0; }
+  .zentra-console .login-story > small { display: none; }
+  .zentra-console .login-story:after { font-size: 320px; bottom: -100px; right: -35px; }
+  .zentra-console .login-panel { padding: 30px 23px 40px; }
+  .zentra-console .login-card { max-width: 410px; }
+  .zentra-console .login-card h2 { font-size: 27px; }
+  .zentra-console .login-eyebrow { margin-top: 26px; }
+  .zentra-console .login-card > .muted { font-size: 13px; }
+  .zentra-console .login-refresh { min-height: 44px; padding-block: 10px; font-size: 12px; }
+  .zentra-console .field input,
+  .zentra-console .field textarea,
+  .zentra-console .field select { font-size: 16px; }
+  .zentra-console .modal { max-width: calc(100vw - 24px); border-radius: 14px; }
+  .zentra-console .modal-top { padding: 24px 20px 20px; }
+  .zentra-console .modal-top h2 { font-size: 23px; }
+  .zentra-console .modal-top .eyebrow { font-size: 9px; }
+  .zentra-console .modal-content { padding: 22px 20px; }
+  .zentra-console .modal-footer { padding: 18px 20px; flex-wrap: wrap; }
+  .zentra-console .modal-footer .button { min-height: 44px; font-size: 13px; }
+  .zentra-console .modal-content .info-note { margin-inline: 0; }
+  .zentra-console .form-grid,
+  .zentra-console .form-grid.three-columns { grid-template-columns: 1fr; }
+  .zentra-console .span-2 { grid-column: auto; }
+  .zentra-console .mini-stats { gap: 13px; flex-wrap: wrap; }
+  .zentra-console .mini-stats > span { flex: 1 0 85px; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zentra-console .nav-item,
+  .zentra-console .button,
+  .zentra-console .field input,
+  .zentra-console .field textarea,
+  .zentra-console .field select { transition: none; }
+  .zentra-console .loading-dot { animation: none; }
+}

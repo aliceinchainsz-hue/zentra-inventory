@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+.git
+.local
+**/.next
+**/dist
+.env
+**/.env
+**/.env.local

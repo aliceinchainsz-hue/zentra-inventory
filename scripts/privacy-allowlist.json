@@ -1,0 +1,23 @@
+{
+  "description": "Synthetic examples the privacy scan accepts. Each entry: rule, match (substring of the finding), optional file (exact repo path), reason. Keep entries narrow.",
+  "entries": [
+    {
+      "rule": "trendyol-seller-id",
+      "match": "SELLER_ID=000000",
+      "file": ".env.example",
+      "reason": "All-zero placeholder seller id in the example environment file."
+    },
+    {
+      "rule": "trendyol-seller-id",
+      "match": "sellerId:'000000",
+      "file": "scripts/current-recovery-roundtrip.integration.test.mjs",
+      "reason": "All-zero synthetic seller id in a recovery fixture."
+    },
+    {
+      "rule": "trendyol-seller-id",
+      "match": "sellerId='000000",
+      "file": "scripts/recovery-profile-sanitization.test.mjs",
+      "reason": "All-zero synthetic seller id in a sanitization fixture."
+    }
+  ]
+}

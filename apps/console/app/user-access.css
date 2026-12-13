@@ -1,0 +1,15 @@
+.user-access-explanation { padding: 0 24px; margin: 0 0 18px; max-width: 74ch; }
+.user-access-self { display: inline-block; margin-left: 8px; color: var(--muted, #696962); font-size: 11px; }
+.user-access-form { display: grid; gap: 18px; padding: 24px; border-top: 1px solid var(--border, #e7e5de); }
+.user-access-form h3, .user-access-form p { margin: 0; }
+.user-access-form .form-grid { max-width: 760px; }
+.user-access-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.user-access-warning { color: #77571b; padding: 12px 14px; background: #fff7e7; border-radius: 5px; }
+.user-access-retry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 24px; padding: 14px; border: 1px solid #c9bb91; background: #fffaf0; }
+.user-access-retry p { margin: 0; }
+.user-access-row-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.user-permissions-form { padding: 24px; display: grid; gap: 18px; border-top: 1px solid var(--border, #e7e5de); }
+.user-permissions-form h3 { margin: 0 0 8px; }
+.user-permission-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+@media (max-width: 620px) { .user-permissions-form { padding: 18px 16px; } .user-permission-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .user-access-explanation { padding: 0 16px; } .user-access-form { padding: 18px 16px; } .user-access-actions { justify-content: stretch; } .user-access-actions .button { flex: 1 1 100%; } .user-access-retry { margin: 12px 16px; } }

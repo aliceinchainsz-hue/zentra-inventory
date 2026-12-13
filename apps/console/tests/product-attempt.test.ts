@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {blankProductDraft} from '../lib/product-draft.ts';
+import {blankProductChannelDraft} from '../lib/product-channel-fields.ts';
+import {completeStoredProductAttempt,holdStoredProductAttempt,productAttemptKey,readStoredProductAttempt,restoreProductPending} from '../lib/product-attempt.ts';
+const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),company=id(1),actor=id(2),pending={key:id(3),signature:'a'.repeat(64)};
+const memory=()=>{const map=new Map<string,string>();return {getItem:(key:string)=>map.get(key)??null,setItem:(key:string,value:string)=>{map.set(key,value);},removeItem:(key:string)=>{map.delete(key);}} as Storage;};
+
+test('oversized but structurally valid original request is rejected before persisting an unreadable receipt',()=>{
+ const storage=memory(),draft=blankProductDraft();draft.channelFields=blankProductChannelDraft(draft.variants);
+ draft.channelFields.variants[draft.variants[0].key].attributes=Object.fromEntries(Array.from({length:100},(_,i)=>[i+1,{mode:'list' as const,values:Array.from({length:1000},(_,j)=>j+1000000),custom:'x'.repeat(500)}]));
+ assert.ok(JSON.stringify(draft).length>400000);
+ assert.throws(()=>holdStoredProductAttempt(company,actor,pending,draft,storage),/boyut sınırını/);
+ assert.equal(readStoredProductAttempt(company,actor,storage),null);
+});
+test('original request snapshot survives working-draft edits and browser-session loss',()=>{const local=memory(),firstSession=memory(),draft=blankProductDraft();draft.product.name='Özgün ürün';const saved=holdStoredProductAttempt(company,actor,pending,draft,local);restoreProductPending(saved,firstSession);draft.product.name='Sonraki düzenleme';const retry=holdStoredProductAttempt(company,actor,pending,draft,local);assert.equal(retry.draft.product.name,'Özgün ürün');const reopened=readStoredProductAttempt(company,actor,local)!;const newSession=memory();assert.deepEqual(restoreProductPending(reopened,newSession),pending);assert.deepEqual(JSON.parse(newSession.getItem(`zentra.local.pending.v1:product:${actor}:catalog`)!),pending);});
+test('original request is firm/user bound and never replaces another admitted intent',()=>{const local=memory(),saved=holdStoredProductAttempt(company,actor,pending,blankProductDraft(),local);assert.equal(readStoredProductAttempt(id(99),actor,local),null);assert.equal(readStoredProductAttempt(company,id(99),local),null);assert.throws(()=>holdStoredProductAttempt(company,actor,{...pending,key:id(4)},blankProductDraft(),local));const session=memory();session.setItem(`zentra.local.pending.v1:product:${actor}:catalog`,JSON.stringify({...pending,key:id(5)}));assert.throws(()=>restoreProductPending(saved,session));assert.throws(()=>completeStoredProductAttempt(company,actor,{...pending,key:id(6)},local));assert.deepEqual(readStoredProductAttempt(company,actor,local),saved);completeStoredProductAttempt(company,actor,pending,local);assert.equal(readStoredProductAttempt(company,actor,local),null);});
+test('malformed snapshots and persistence failure fail before a request can be admitted',()=>{const storage=memory(),draft=blankProductDraft(),record=holdStoredProductAttempt(company,actor,pending,draft,storage),key=productAttemptKey(company,actor);for(const bad of [{...record,companyId:id(99)},{...record,pending:{...pending,signature:'bad'}},{...record,draft:{...draft,credentials:'bad'}}]){storage.setItem(key,JSON.stringify(bad));assert.throws(()=>readStoredProductAttempt(company,actor,storage));}const failing=memory();failing.setItem=()=>{throw new Error('quota');};assert.throws(()=>holdStoredProductAttempt(company,actor,pending,draft,failing),/istek gönderilmedi/);});
