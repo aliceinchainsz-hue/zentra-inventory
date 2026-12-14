@@ -102,6 +102,10 @@ by apps/api/test/api-docs.test.ts, so it cannot silently drift from the code.
 | GET | /api/inventory/shortfalls | shortfalls | session | apps/api/src/main.ts |
 | POST | /api/inventory/shortfalls/:id/settle | settleShortfall | session | apps/api/src/main.ts |
 | GET | /api/inventory/stock | stockList | session | apps/api/src/main.ts |
+| GET | /api/inventory/suppliers | list | session | apps/api/src/suppliers-controller.ts |
+| POST | /api/inventory/suppliers | create | session | apps/api/src/suppliers-controller.ts |
+| PATCH | /api/inventory/suppliers/:id | update | session | apps/api/src/suppliers-controller.ts |
+| POST | /api/inventory/suppliers/:id/delete | remove | session | apps/api/src/suppliers-controller.ts |
 | POST | /api/media/images | uploadImage | session | apps/api/src/main.ts |
 | GET | /api/orders | orders | session | apps/api/src/main.ts |
 | GET | /api/orders/:id | order | session | apps/api/src/main.ts |

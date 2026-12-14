@@ -41,6 +41,8 @@ import {ProductPublicationService} from './product-publication.js';
 import {ProductBulkEditsService} from './product-bulk-edits.js';
 import {InventoryOperationsController} from './inventory-operations-controller.js';
 import {InventoryOperationsService} from './inventory-operations.js';
+import {SuppliersController} from './suppliers-controller.js';
+import {SuppliersService} from './suppliers.js';
 import {ChannelComparisonsService} from './channel-comparisons.js';
 import {ChannelComparisonsController} from './channel-comparisons-controller.js';
 import {SyncFailureReportsService} from './sync-failure-reports.js';
@@ -162,7 +164,7 @@ class ApiController {
  @Post('store/checkout')buy(@Body()b:unknown,@Req()r:Request){return this.checkout.create(b,key(r));}
  @Post('store/checkout/:id/test-complete')complete(@Param('id')id:string,@Body()b:unknown,@Req()r:Request){return this.checkout.complete(uuid(id),b,key(r));}
 }
-@Module({controllers:[ApiController,CheckoutReadController,ExternalProductsController,CredentialEntryController,LocalBackupsController,InventoryOperationsController,ChannelRuntimeController,ManagedChannelsController,ChannelComparisonsController,SyncFailureReportsController],providers:[Db,AuthService,CatalogService,PublicDiscoveryService,InventoryService,CheckoutService,{provide:CHECKOUT_READ_PORT,useExisting:CheckoutService},SyncService,MappingService,OrderService,StaffListsService,GoodsReceiptsService,ReceiptHistoryService,PriceUpdatesService,ProductEditsService,VariantCorrectionsService,ExternalProductsService,ExternalReadService,CredentialEntryService,LocalBackupsService,InventoryOperationsService,ProductPublicationService,ChannelComparisonsService,SyncFailureReportsService,WebsitePublicationService,ManagedChannelsService]})
+@Module({controllers:[ApiController,CheckoutReadController,ExternalProductsController,CredentialEntryController,LocalBackupsController,InventoryOperationsController,SuppliersController,ChannelRuntimeController,ManagedChannelsController,ChannelComparisonsController,SyncFailureReportsController],providers:[Db,AuthService,CatalogService,PublicDiscoveryService,InventoryService,CheckoutService,{provide:CHECKOUT_READ_PORT,useExisting:CheckoutService},SyncService,MappingService,OrderService,StaffListsService,GoodsReceiptsService,ReceiptHistoryService,PriceUpdatesService,ProductEditsService,VariantCorrectionsService,ExternalProductsService,ExternalReadService,CredentialEntryService,LocalBackupsService,InventoryOperationsService,SuppliersService,ProductPublicationService,ChannelComparisonsService,SyncFailureReportsService,WebsitePublicationService,ManagedChannelsService]})
 export class ApiModule {
  static withPorts(options:{approvedReadPort?:ApprovedReadPort;credentialEntryPort?:CredentialEntryPort;channelRuntimePort?:ChannelRuntimePort;websitePublicationPort?:WebsitePublicationPort}):DynamicModule {
   return {module:ApiModule,providers:[...(options.approvedReadPort?[{provide:APPROVED_READ_PORT,useValue:options.approvedReadPort}]:[]),...(options.credentialEntryPort?[{provide:CREDENTIAL_ENTRY_PORT,useValue:options.credentialEntryPort}]:[]),...(options.channelRuntimePort?[{provide:CHANNEL_RUNTIME_PORT,useValue:options.channelRuntimePort}]:[]),...(options.websitePublicationPort?[{provide:WEBSITE_PUBLICATION_PORT,useValue:options.websitePublicationPort}]:[])]};
