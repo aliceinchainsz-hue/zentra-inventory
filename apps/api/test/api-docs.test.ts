@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 // @ts-expect-error plain JavaScript build script without type declarations
 import { collectRoutes, renderDocs } from '../../../scripts/api-routes.mjs';
 
-const docs = readFileSync(new URL('../../../docs/API.md', import.meta.url), 'utf8');
+// Compare with LF line endings: a Windows checkout may convert the file to CRLF.
+const docs = readFileSync(new URL('../../../docs/API.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 test('docs/API.md lists every controller route (regenerate with node scripts/api-routes.mjs --write)', () => {
   const routes = collectRoutes() as { method: string; path: string }[];

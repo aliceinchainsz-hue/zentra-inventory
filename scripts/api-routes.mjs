@@ -39,7 +39,7 @@ export function renderDocs(current) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const file = join(root, 'docs', 'API.md'), current = readFileSync(file, 'utf8'), next = renderDocs(current);
+  const file = join(root, 'docs', 'API.md'), current = readFileSync(file, 'utf8').replace(/\r\n/g, '\n'), next = renderDocs(current);
   if (process.argv.includes('--write')) { writeFileSync(file, next); console.log('docs/API.md: ' + collectRoutes().length + ' routes'); }
   else if (next !== current) { console.error('docs/API.md is stale; run node scripts/api-routes.mjs --write'); process.exit(1); }
   else console.log('docs/API.md is up to date (' + collectRoutes().length + ' routes).');
