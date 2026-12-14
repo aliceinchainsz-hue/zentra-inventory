@@ -1,3 +1,4 @@
+import { supplierGroup } from './supplier-group.js';
 // Reorder (purchase) suggestions: a pure calculation over current stock, the
 // configured critical quantity, package size and recent sales outflow. It reads
 // nothing and writes nothing; callers pass the rows they already loaded.
@@ -12,11 +13,11 @@ export const reorderQuery = z.object({
 export type ReorderQuery = z.infer<typeof reorderQuery>;
 
 export type ReorderInput = {
-  variantId: string; productId: string; productName: string; sku: string; supplier: string | null;
+  variantId: string; productId: string; productName: string; sku: string; supplier: string | null; supplierId?: string | null; supplierName?: string | null;
   available: number; criticalQuantity: number; unitsPerPackage: number; unitCostCents: number | null; soldUnits: number;
 };
 export type ReorderLine = ReorderInput & { targetQuantity: number; shortfall: number; suggestedQuantity: number; packages: number; estimatedCostCents: number | null };
-export type ReorderGroup = { supplier: string | null; lines: ReorderLine[]; totalUnits: number; estimatedCostCents: number | null; costIncomplete: boolean };
+export type ReorderGroup = { supplier: string | null; supplierId: string | null; lines: ReorderLine[]; totalUnits: number; estimatedCostCents: number | null; costIncomplete: boolean };
 
 const ceilDiv = (a: number, b: number) => Math.floor((a + b - 1) / b);
 const nonNegativeInt = (value: number, name: string) => {
@@ -45,8 +46,8 @@ export function planReorder(items: ReorderInput[], query: ReorderQuery) {
   for (const item of items) {
     const line = planReorderLine(item, query);
     if (line.suggestedQuantity === 0) continue;
-    const supplier = item.supplier?.trim() ? item.supplier.trim() : null, key = supplier ?? '';
-    const group = groups.get(key) ?? { supplier, lines: [], totalUnits: 0, estimatedCostCents: 0, costIncomplete: false };
+    const { key, supplier, supplierId } = supplierGroup(item);
+    const group = groups.get(key) ?? { supplier, supplierId, lines: [], totalUnits: 0, estimatedCostCents: 0, costIncomplete: false };
     group.lines.push(line); group.totalUnits += line.suggestedQuantity;
     if (line.estimatedCostCents === null) group.costIncomplete = true; else group.estimatedCostCents = (group.estimatedCostCents ?? 0) + line.estimatedCostCents;
     groups.set(key, group);

@@ -1,10 +1,11 @@
 // Stock valuation: a pure calculation of on-hand value from physical balances and
 // the unit cost stored in variant details. It reads and writes nothing.
+import { supplierGroup } from './supplier-group.js';
 export const VALUATION_RULE_VERSION = 'STOCK-VALUE-UNIT-COST-v1';
 
-export type ValuationInput = { variantId: string; productId: string; productName: string; sku: string; supplier: string | null; balance: number; unitCostCents: number | null; priceCents: number };
+export type ValuationInput = { variantId: string; productId: string; productName: string; sku: string; supplier: string | null; supplierId?: string | null; supplierName?: string | null; balance: number; unitCostCents: number | null; priceCents: number };
 export type ValuationLine = ValuationInput & { valueCents: number | null; retailValueCents: number };
-export type ValuationGroup = { supplier: string | null; variants: number; units: number; valueCents: number; uncostedVariants: number; uncostedUnits: number };
+export type ValuationGroup = { supplier: string | null; supplierId: string | null; variants: number; units: number; valueCents: number; uncostedVariants: number; uncostedUnits: number };
 
 const count = (value: number, name: string) => { if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(name + ' must be a non-negative safe integer'); return value; };
 const product = (a: number, b: number) => { const value = a * b; if (!Number.isSafeInteger(value)) throw new RangeError('valuation overflow'); return value; };
@@ -19,8 +20,8 @@ export function valueStock(items: ValuationInput[]) {
     if (balance === 0) continue;
     const valueCents = cost === null ? null : product(cost, balance), retailValueCents = product(price, balance);
     lines.push({ ...item, valueCents, retailValueCents });
-    const supplier = item.supplier?.trim() ? item.supplier.trim() : null, key = supplier ?? '';
-    const group = groups.get(key) ?? { supplier, variants: 0, units: 0, valueCents: 0, uncostedVariants: 0, uncostedUnits: 0 };
+    const { key, supplier, supplierId } = supplierGroup(item);
+    const group = groups.get(key) ?? { supplier, supplierId, variants: 0, units: 0, valueCents: 0, uncostedVariants: 0, uncostedUnits: 0 };
     group.variants++; group.units = add(group.units, balance);
     totals.variants++; totals.units = add(totals.units, balance); totals.retailValueCents = add(totals.retailValueCents, retailValueCents);
     if (valueCents === null) { group.uncostedVariants++; group.uncostedUnits = add(group.uncostedUnits, balance); totals.uncostedVariants++; totals.uncostedUnits = add(totals.uncostedUnits, balance); }

@@ -17,7 +17,7 @@ export const detailsFields = z.object({
 }).strict();
 export type DetailsFields = z.infer<typeof detailsFields>;
 export const defaultDetails: DetailsFields = {location:'',shelf:'',criticalQuantity:0,unitsPerPackage:1,packagesPerCarton:1,supplier:'',purchasedOn:null,unitCostCents:null,webCommissionBps:null,trendyolCommissionBps:null,discountCents:null,shippingCents:null};
-export const metadataInput = detailsFields.extend({version:z.number().int().min(0).max(MAX_INTEGER-1),reason:z.string().trim().min(5).max(500)}).strict().refine(value=>value.unitsPerPackage*value.packagesPerCarton<=MAX_INTEGER,'Bir kolideki toplam adet desteklenen stok sınırını aşamaz.');
+export const metadataInput = detailsFields.extend({supplierId:operationUuid.nullable().optional(),version:z.number().int().min(0).max(MAX_INTEGER-1),reason:z.string().trim().min(5).max(500)}).strict().refine(value=>value.unitsPerPackage*value.packagesPerCarton<=MAX_INTEGER,'Bir kolideki toplam adet desteklenen stok sınırını aşamaz.');
 export const stockOperationInput = z.object({
  kind:z.enum(['stocktake','receipt_in','damage','loss','sample']),reason:z.string().trim().min(5).max(500),
  lines:z.array(z.object({variantId:operationUuid,quantity:z.number().int().min(0).max(1000000),unit:z.enum(['piece','package','carton']),inventoryVersion:z.number().int().positive().max(MAX_INTEGER-1),variantVersion:z.number().int().positive().max(MAX_INTEGER-1),metadataVersion:z.number().int().min(0).max(MAX_INTEGER-1)}).strict()).min(1).max(100),

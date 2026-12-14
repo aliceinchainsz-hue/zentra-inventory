@@ -18,3 +18,13 @@ test('valuation refuses negative or unsafe numbers', () => {
   assert.throws(() => valueStock([item({ balance: Number.MAX_SAFE_INTEGER, unitCostCents: 3 })]), RangeError);
   assert.deepEqual(valueStock([]).totals.valueCents, 0);
 });
+
+test('valuation groups by supplier record when linked, by text otherwise', () => {
+  const id = '00000000-0000-4000-8000-000000000001';
+  const result = valueStock([
+    item({ variantId: 'a', supplier: 'synthetic supplier a ', supplierId: id, supplierName: 'Synthetic Supplier A' }),
+    item({ variantId: 'b', sku: 'SYN-2', supplier: 'SYNTHETIC SUPPLIER A', supplierId: id, supplierName: 'Synthetic Supplier A' }),
+    item({ variantId: 'c', sku: 'SYN-3', supplier: 'Synthetic Supplier A', supplierId: null }),
+  ]);
+  assert.deepEqual(result.suppliers.map(s => [s.supplierId, s.supplier, s.variants]), [[id, 'Synthetic Supplier A', 2], [null, 'Synthetic Supplier A', 1]]);
+});
