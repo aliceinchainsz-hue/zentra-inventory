@@ -149,3 +149,16 @@ test('reorder suggestions are read-only, use recent sales outflow and round up t
  assert.equal(plan.suppliers.some(s=>s.lines.some(l=>l.variantId===idle.id)),false,'well stocked variants are not suggested');
  await assert.rejects(()=>ops.reorder({coverDays:'0'},admin));await assert.rejects(()=>ops.reorder({unknown:'1'},admin));
 }));
+
+test('stock valuation is read-only and values physical stock at the stored unit cost',{skip:!enabled},async()=>isolated(async(db,ops)=>{
+ const admin=await user(db),costed=await variant(db,8),uncosted=await variant(db,3);
+ await ops.updateDetails(costed.id,{...metadataBody(),supplier:'Synthetic Supplier',unitCostCents:125},admin,randomUUID());
+ const before=await counts(db);
+ const result=await ops.valuation(admin);
+ assert.deepEqual(await counts(db),before,'valuation writes nothing');
+ const line=result.lines.find(l=>l.variantId===costed.id);assert.ok(line);assert.equal(line.valueCents,1000);assert.equal(line.balance,8);
+ const missing=result.lines.find(l=>l.variantId===uncosted.id);assert.ok(missing);assert.equal(missing.valueCents,null);
+ assert.equal(result.totals.valueCents,1000);assert.equal(result.totals.uncostedUnits,3);assert.equal(result.totals.units,11);
+ assert.equal(result.suppliers.find(s=>s.supplier==='Synthetic Supplier')?.valueCents,1000);
+ assert.equal(result.truncated,false);
+}));

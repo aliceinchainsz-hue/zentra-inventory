@@ -9,6 +9,7 @@ export class InventoryOperationsController {
  constructor(@Inject(AuthService)private readonly auth:AuthService,@Inject(InventoryOperationsService)private readonly operations:InventoryOperationsService){}
  @Get('lookup')async lookup(@Query()query:unknown,@Req()request:Request){return this.operations.lookup(query,await this.auth.require(request));}
  @Get('reorder')async reorder(@Query()query:unknown,@Req()request:Request){return this.operations.reorder(query,await this.auth.require(request));}
+ @Get('valuation')async valuation(@Req()request:Request){return this.operations.valuation(await this.auth.require(request));}
  @Get('critical')async critical(@Req()request:Request){return this.operations.critical(await this.auth.require(request));}
  @Patch('variants/:id/details')async details(@Param('id')id:string,@Body()body:unknown,@Req()request:Request){return this.operations.updateDetails(id,body,await this.auth.require(request),request.get('Idempotency-Key'));}
  @Post('stock')async stock(@Body()body:unknown,@Req()request:Request){return this.operations.stock(body,await this.auth.require(request),request.get('Idempotency-Key'));}
