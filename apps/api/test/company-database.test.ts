@@ -116,7 +116,7 @@ test('integration bindings require the exact firm, seller and environment and re
     for(const name of (await readdir(resolve(apiRoot,'migrations'))).filter(name=>name.endsWith('.sql')&&name>'006_company_integration.sql').sort()){
       const sql=await readFile(resolve(apiRoot,'migrations',name),'utf8');await pool.query(sql);await pool.query('INSERT INTO schema_migrations(name,checksum)VALUES($1,$2)',[name,digest(sql)]);
     }
-    assert.equal((await pool.query('SELECT count(*)::int AS n FROM schema_migrations')).rows[0].n,19);
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM schema_migrations')).rows[0].n,20);
   }
 });
 test('wrong-company connection rejects reads, transactions, queue, cache and inbox before business SQL', { skip: !enabled }, async () => {

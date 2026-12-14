@@ -16,10 +16,10 @@ function fixture(){
 }
 const rejects=(fn:()=>unknown,code:string)=>assert.throws(fn,(error:unknown)=>error instanceof BackupProofError&&error.code===code);
 test('current backup inventory covers every actual migration table while legacy contract remains exact',async()=>{
- const dir=path.join(root,'apps/api/migrations'),names=(await fs.readdir(dir)).filter(name=>name.endsWith('.sql')).sort();assert.equal(names.length,19);
+ const dir=path.join(root,'apps/api/migrations'),names=(await fs.readdir(dir)).filter(name=>name.endsWith('.sql')).sort();assert.equal(names.length,20);
  const declared=['schema_migrations'];
  for(const name of names){const text=(await fs.readFile(path.join(dir,name),'utf8')).replace(/\/\*[\s\S]*?\*\//g,'').replace(/--[^\r\n]*/g,'');declared.push(...[...text.matchAll(/\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:public\.)?"?([a-z_][a-z0-9_]*)"?/gi)].map(match=>match[1].toLowerCase()));}
- assert.equal(CURRENT_BACKUP_TABLES.length,43);assert.equal(new Set(declared).size,declared.length);assert.deepEqual(CURRENT_BACKUP_TABLES,[...declared].sort());
+ assert.equal(CURRENT_BACKUP_TABLES.length,44);assert.equal(new Set(declared).size,declared.length);assert.deepEqual(CURRENT_BACKUP_TABLES,[...declared].sort());
  assert.equal(BACKUP_TABLES.length,25);assert.equal(Object.keys(BACKUP_INPUT_PINS).filter(name=>name.startsWith('apps/api/migrations/')).length,4);
  for(const table of added)assert.ok(CURRENT_BACKUP_TABLES.includes(table));
 });

@@ -8,7 +8,7 @@ import { SAMPLE_DATABASE, SAMPLE_FORMAT, assertFailedEmptyMarker } from './sampl
 import { assertFailedEmptyRecovery, migrationDigest } from './sample-preview-database.mjs';
 import { readRecoveryInputs, claimFailedEmptyRecovery, beginClaimedRecoverySeed } from './sample-preview-recovery.mjs';
 
-const businessTables = ['users', 'sessions', 'products', 'variants', 'inventory_balances', 'inventory_movements', 'sales', 'sale_lines', 'inventory_reservations', 'idempotency_records', 'sync_jobs', 'sync_attempts', 'sync_dispatches', 'integration_rate_events', 'integration_inbox', 'sync_checkpoints', 'channel_listings', 'channel_taxonomy_cache', 'stock_issues', 'audit_logs', 'external_orders', 'external_packages', 'external_order_lines', 'inventory_integrations', 'external_product_drafts', 'external_read_state', 'external_read_requests', 'integration_secret_vault', 'integration_secret_challenges', 'sale_operations', 'product_publication_reviews', 'inventory_variant_details', 'inventory_return_inspections', 'inventory_pick_events', 'integration_runtime_settings', 'managed_products', 'managed_channel_jobs', 'managed_channel_dispatches', 'managed_order_inbox', 'managed_order_lines'];
+const businessTables = ['users', 'sessions', 'products', 'variants', 'inventory_balances', 'inventory_movements', 'sales', 'sale_lines', 'inventory_reservations', 'idempotency_records', 'sync_jobs', 'sync_attempts', 'sync_dispatches', 'integration_rate_events', 'integration_inbox', 'sync_checkpoints', 'channel_listings', 'channel_taxonomy_cache', 'stock_issues', 'audit_logs', 'external_orders', 'external_packages', 'external_order_lines', 'inventory_integrations', 'external_product_drafts', 'external_read_state', 'external_read_requests', 'integration_secret_vault', 'integration_secret_challenges', 'sale_operations', 'product_publication_reviews', 'inventory_variant_details', 'inventory_return_inspections', 'inventory_pick_events', 'integration_runtime_settings', 'managed_products', 'managed_channel_jobs', 'managed_channel_dispatches', 'managed_order_inbox', 'managed_order_lines', 'inventory_suppliers'];
 const allTables = [...businessTables, 'schema_migrations', 'system_state', 'inventory_company', 'zentra_synthetic_environment'].sort();
 const hex = () => randomBytes(32).toString('hex');
 const sourceDigest = 'a1'.repeat(32);
@@ -134,7 +134,7 @@ test('recovery checks actual connection identity before any marker or business q
     }
     const db = fakeDatabase(fixture);
     assert.deepEqual(await assertFailedEmptyRecovery(db, fixture.config, fixture.repoRoot), fixture.marker);
-    assert.equal(db.trace.filter(sql => sql.startsWith('SELECT count(*)')).length, 40);
+    assert.equal(db.trace.filter(sql => sql.startsWith('SELECT count(*)')).length, 41);
   });
 });
 

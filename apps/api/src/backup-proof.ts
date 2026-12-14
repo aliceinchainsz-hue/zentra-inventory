@@ -36,7 +36,7 @@ export const CURRENT_BACKUP_TABLES = Object.freeze([
   'inventory_company', 'inventory_integrations', 'inventory_pick_events',
   'inventory_return_inspections', 'inventory_variant_details', 'product_publication_reviews',
   'sale_operations', 'managed_products', 'managed_channel_jobs', 'managed_channel_dispatches',
-  'managed_order_inbox', 'managed_order_lines',
+  'managed_order_inbox', 'managed_order_lines', 'inventory_suppliers',
 ].sort());
 export const BACKUP_INPUT_PINS: Readonly<Record<string, string>> = Object.freeze({
   'scripts/backup-local.ps1': '2875a89dc08dc0a63c2fdf8db4d8afcfcdc8f49029ff46be2c847484924403db',
