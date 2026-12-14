@@ -5,6 +5,7 @@ import {money} from '../lib/domain';
 import {barcodeGeometry} from '../lib/inventory-operations-barcode';
 import {claimFrozenOperation,completeFrozenOperation,expectedOperationPath,operationReceiptMatches,operationRequestHash,readFrozenOperation,type FrozenOperation,type OperationsKind} from '../lib/inventory-operations-journal';
 import {ReorderPanel} from './reorder-panel';
+import {StockValuationPanel} from './stock-valuation-panel';
 import './inventory-operations.css';
 
 type Details={version:number;location:string;shelf:string;criticalQuantity:number;unitsPerPackage:number;packagesPerCarton:number;supplier:string;purchasedOn:string|null;unitCostCents:number|null;webCommissionBps:number|null;trendyolCommissionBps:number|null;discountCents:number|null;shippingCents:number|null};
@@ -141,5 +142,6 @@ export function InventoryOperations({scope,actorId,disabled=false,onUnauthorized
    {preview&&<section aria-label="İçe aktarım önizlemesi"><p>{preview.rowCount} varyant satırı · {preview.productCount} model · {preview.valid?'Kayda uygun':'Hatalar düzeltilmeli'}</p>{preview.errors.length>0?<><ul className="ops-errors">{preview.errors.slice(0,100).map((value,index)=><li key={index}>Satır {value.row} · {value.column}: {value.message}</li>)}</ul><div className="table-actions"><button type="button" className="button secondary" disabled={locked} onClick={()=>void read<CsvDownload>('/inventory/operations/import/errors/xlsx',download,{method:'POST',body:{errors:preview.errors}})}>Hataları Excel indir</button><button type="button" className="button secondary" disabled={locked} onClick={()=>void read<CsvDownload>('/inventory/operations/import/errors',download,{method:'POST',body:{errors:preview.errors}})}>Hataları CSV indir</button></div></>:<><div className="table-scroll"><table><thead><tr><th>Model</th><th>Ürün</th><th>Varyant</th><th>Başlangıç stoğu</th></tr></thead><tbody>{preview.products.map(value=><tr key={value.modelCode}><td>{value.modelCode}</td><td>{value.name}</td><td>{value.variantCount}</td><td>{value.stockUnits}</td></tr>)}</tbody></table></div><p>Ürünler yalnız Inventory’ye eklenecek. Site/Trendyol yayını ayrıca seçilir.</p><button type="button" className="button primary" disabled={locked||!canEditCatalog||!canEditPrice||!canAdjustStock&&preview.products.some(p=>p.stockUnits>0)} onClick={()=>void submit('import','batch',{csv,reviewToken:preview.reviewToken})}>İncelenen ürünleri kaydet</button></>}</section>}
   </section>
   <ReorderPanel/>
+  <StockValuationPanel/>
  </section>;
 }
