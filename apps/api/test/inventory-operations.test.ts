@@ -133,3 +133,19 @@ test('export distinguishes selected and all, keeps known data and escapes formul
  await assert.rejects(()=>ops.exportCsv({mode:'selected',ids:[]},actor));const errors=ops.exportErrors({errors:[{row:2,column:'sku',message:'=HYPERLINK("https://example.invalid")'}]});assert.ok(errors.csv.includes('"\'=HYPERLINK'));
  assert.ok(parseCsv(ops.template().csv).errors.length===0);
 }));
+
+test('reorder suggestions are read-only, use recent sales outflow and round up to whole packages',{skip:!enabled},async()=>isolated(async(db,ops)=>{
+ const admin=await user(db),target=await variant(db,10),idle=await variant(db,50);
+ await ops.updateDetails(target.id,{...metadataBody(),supplier:'Synthetic Supplier',unitCostCents:250},admin,randomUUID());
+ await sale(db,admin,target.id,6);
+ await db.query("INSERT INTO inventory_movements(id,variant_id,kind,delta,balance_after,reference,reason,actor_id,created_at) VALUES($1,$2,'website_sale',-1,4,$3,'Synthetic old sale',$4,now()-interval '90 days')",[randomUUID(),target.id,randomUUID(),admin.id]);
+ const before=await counts(db);
+ const plan=await ops.reorder({coverDays:'30',lookbackDays:'30'},admin);
+ assert.deepEqual(await counts(db),before,'reorder suggestions write nothing');
+ const group=plan.suppliers.find(s=>s.supplier==='Synthetic Supplier');assert.ok(group);
+ const line=group.lines.find(l=>l.variantId===target.id);assert.ok(line);
+ assert.equal(line.soldUnits,6,'only sales inside the lookback window count');
+ assert.equal(line.available,4);assert.equal(line.targetQuantity,5+6);assert.equal(line.shortfall,7);assert.equal(line.suggestedQuantity,12);assert.equal(line.packages,2);assert.equal(line.estimatedCostCents,3000);
+ assert.equal(plan.suppliers.some(s=>s.lines.some(l=>l.variantId===idle.id)),false,'well stocked variants are not suggested');
+ await assert.rejects(()=>ops.reorder({coverDays:'0'},admin));await assert.rejects(()=>ops.reorder({unknown:'1'},admin));
+}));

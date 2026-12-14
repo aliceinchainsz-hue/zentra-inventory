@@ -10,6 +10,7 @@ import {queueWebsiteProductChange} from './website-publication-events.js';
 import { lockCatalogBarcodes } from './catalog-barcode-locks.js';
 import {managedChannelMode} from './managed-channel-policy.js';
 import {managedSku} from './variant-identity.js';
+import { planReorder, reorderQuery, type ReorderInput } from './reorder-plan.js';
 import { defaultDetails, detailsFields, metadataInput, stockOperationInput, inspectionInput, releaseInspectionInput, pickingInput, manualSaleInput, operationUuid, pieces, profitEstimate, MAX_INTEGER, parseCsv, importMoney, csvDocument, IMPORT_COLUMNS, type CsvError, type DetailsFields } from './inventory-operations-input.js';
 
 type OpsRow=Balance & {sku:string;barcode:string;options:Record<string,string>;product_name:string;product_status:string;product_images:string[];variant_version:number;price_cents:number;list_price_cents:number;trendyol_price_cents:number;trendyol_list_price_cents:number;vat_rate:number;origin:string;metadata_version:number|null;location:string|null;shelf:string|null;critical_quantity:number|null;units_per_package:number|null;packages_per_carton:number|null;supplier:string|null;purchased_on:string|null;unit_cost_cents:number|null;web_commission_bps:number|null;trendyol_commission_bps:number|null;discount_cents:number|null;shipping_cents:number|null};
@@ -60,6 +61,11 @@ export class InventoryOperationsService {
    if(!row||input.kind!=='id'&&row[input.kind]!==input.value)throw new NotFoundException('Tam eşleşen varyant bulunamadı.');return {item:dto(row)};
   });
  }
+ /** Read-only purchase suggestions: critical quantity plus expected demand over coverDays, from sales outflow in the last lookbackDays. */
+ async reorder(query:unknown,actor:Actor){const q=reorderQuery.parse(query??{});return this.db.tx(async c=>{await c.query('SET TRANSACTION READ ONLY');await activeActor(c,actor);
+  const rows=(await c.query(`SELECT x.*,coalesce(s.sold,0)::bigint AS sold_units FROM (${projection}) x LEFT JOIN (SELECT variant_id,sum(-delta) AS sold FROM inventory_movements WHERE delta<0 AND (kind IN ('website_sale','manual_sale') OR kind LIKE 'order%' OR kind LIKE 'trendyol%') AND created_at>=now()-make_interval(days=>$1) GROUP BY variant_id) s ON s.variant_id=x.variant_id ORDER BY x.sku LIMIT 5001`,[q.lookbackDays])).rows as (OpsRow&{sold_units:string})[];
+  const items:ReorderInput[]=rows.slice(0,5000).map(r=>({variantId:r.variant_id,productId:r.product_id,productName:r.product_name,sku:r.sku,supplier:r.supplier,available:available(r),criticalQuantity:r.critical_quantity??0,unitsPerPackage:r.units_per_package??1,unitCostCents:r.unit_cost_cents,soldUnits:Number(r.sold_units)}));
+  return {...planReorder(items,q),truncated:rows.length>5000};});}
  async critical(actor:Actor){return this.db.tx(async c=>{await c.query('SET TRANSACTION READ ONLY');await activeActor(c,actor);const rows=(await c.query(projection+` WHERE (CASE WHEN b.suspended THEN 0 ELSE greatest(0,b.balance-b.reserved-b.allocated-b.safety) END)<=coalesce(d.critical_quantity,0) ORDER BY v.sku LIMIT 501`)).rows as OpsRow[];return {items:rows.slice(0,500).map(dto),truncated:rows.length>500};});}
  async updateDetails(rawId:unknown,raw:unknown,actor:Actor,key:unknown){
   const id=operationUuid.parse(rawId),input=metadataInput.parse(raw);
