@@ -3,7 +3,8 @@ param([string]$IconPath)
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $desktopRoot = [Environment]::GetFolderPath([Environment+SpecialFolder]::DesktopDirectory)
-if ([IO.Path]::GetFullPath($desktopRoot).TrimEnd('\') -ne 'C:\Users\<user>\Desktop') { throw 'Masaüstü yolu beklenen kullanıcı profiliyle eşleşmiyor; kısayol oluşturulmadı.' }
+$profileRoot = [IO.Path]::GetFullPath([Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)).TrimEnd('\')
+if (-not $profileRoot -or -not [IO.Path]::GetFullPath($desktopRoot).StartsWith($profileRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Masaüstü yolu beklenen kullanıcı profiliyle eşleşmiyor; kısayol oluşturulmadı.' }
 $entry = Join-Path $PSScriptRoot 'Open-Zentra-Depo.ps1'
 $manifest = Join-Path $repoRoot '.local\desktop-release.json'
 if (-not (Test-Path -LiteralPath $entry -PathType Leaf) -or -not (Test-Path -LiteralPath $manifest -PathType Leaf)) { throw 'Önce doğrulanmış yerel depo teslim paketi kurulmalı.' }
