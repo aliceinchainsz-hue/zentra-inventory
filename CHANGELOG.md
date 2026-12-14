@@ -10,6 +10,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
   the unit cost. Read-only (READ ONLY transaction, no writes), rule REORDER-COVER-v1, pure planner in
   apps/api/src/reorder-plan.ts. Console: "Satın alma önerileri" panel on the inventory operations page with a
   copyable per-supplier list.
+- Supplier master data (target 0.3.0): forward-only migration 020 adds inventory_suppliers, backfilled with one
+  record per distinct existing supplier text (trimmed, case-insensitive), and inventory_variant_details.supplier_id,
+  kept in step with the free text by a trigger. API: GET/POST /api/inventory/suppliers, PATCH .../:id (rename
+  propagates to linked variants, audited), POST .../:id/delete (unused only). Variant details accept an optional
+  supplierId while plain text keeps working. Reorder suggestions and stock valuation group by supplier record when
+  linked. CSV/XLSX export writes the supplier name. Console: Tedarikçiler panel and a supplier picker (datalist) in
+  variant details. Backup/recovery table inventories include the new table. Integration tests cover the migration
+  backfill on legacy data and the supplier API end to end.
 - Stock valuation (target 0.3.0): GET /api/inventory/operations/valuation values physical stock at the unit cost
   stored in variant details, per variant and supplier, plus value at website price; variants without a unit cost
   are reported separately instead of as zero. Read-only (READ ONLY transaction), rule STOCK-VALUE-UNIT-COST-v1,

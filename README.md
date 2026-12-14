@@ -89,6 +89,11 @@ Console -> Inventory operations -> **Satın alma önerileri** (API: GET /api/inv
 lists, per supplier, what to order: target = critical quantity + expected demand for coverDays (from sales of the last
 lookbackDays), shortfall rounded up to whole packages, estimated cost from the unit cost. It is read-only.
 
+## Suppliers
+Console -> Inventory operations -> **Tedarikçiler**: supplier records (add, rename, deactivate, delete unused).
+Variant details offer registered suppliers in the supplier field and still accept free text; reorder suggestions
+and stock valuation group by supplier record. See [docs/API.md](docs/API.md#suppliers-030-unreleased).
+
 ## Stock valuation and API reference
 Console -> Inventory operations -> **Stok değeri** (GET /api/inventory/operations/valuation): physical stock x unit
 cost per variant and supplier; variants without a cost are listed separately. Every HTTP route is listed in
