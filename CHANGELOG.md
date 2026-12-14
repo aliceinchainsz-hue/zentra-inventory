@@ -3,6 +3,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Purchase (reorder) suggestions (target 0.3.0): GET /api/inventory/operations/reorder?coverDays=30&lookbackDays=30
+  suggests, per supplier, how much to order so each variant reaches its critical quantity plus the expected demand
+  for coverDays (sales outflow of the last lookbackDays), rounded up to whole packages, with an estimated cost from
+  the unit cost. Read-only (READ ONLY transaction, no writes), rule REORDER-COVER-v1, pure planner in
+  apps/api/src/reorder-plan.ts. Console: "Satın alma önerileri" panel on the inventory operations page with a
+  copyable per-supplier list.
+- Tests: planner unit tests, a PostgreSQL integration test (lookback window, package rounding, no writes) and a
+  console response-parser test.
 
 ## [0.2.0] - 2026-12-14
 First stable 0.2 release. It contains everything in 0.2.0-rc.1 and 0.2.0-rc.2 plus:

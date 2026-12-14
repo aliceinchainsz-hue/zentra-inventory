@@ -84,6 +84,11 @@ in-app vault. Brand display aliases are configuration only (`TRENDYOL_BRAND_ALIA
   `{"linked": true|false}`. Channel-managed products are always linked.
   Details: [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 
+## Purchase suggestions
+Console -> Inventory operations -> **Satın alma önerileri** (API: GET /api/inventory/operations/reorder?coverDays=30&lookbackDays=30)
+lists, per supplier, what to order: target = critical quantity + expected demand for coverDays (from sales of the last
+lookbackDays), shortfall rounded up to whole packages, estimated cost from the unit cost. It is read-only.
+
 ## Zentra Finance interop
 `npm run export:interop -- --from 2026-01-01 --to 2026-01-31 [--csv]` writes a `zentra-interop`
 v1 bundle (products + sales documents, JSON and CSV) that Zentra Finance imports as-is. Zentra
@@ -146,6 +151,11 @@ npm run worker    # isteğe bağlı arka plan senkron işçisi
 **Üretim imajları** (derlenmiş API + derlenmiş konsol): [Dockerfile.production](Dockerfile.production).
 API tüm arayüzlerde (`HOST=0.0.0.0`) dinlediğinde uyarı yazar; portu yalnız loopback'te, konteyner
 ağında ya da TLS ters vekil arkasında yayınlayın.
+
+### Satın alma önerileri
+Konsol -> Stok işlemleri -> **Satın alma önerileri** (API: GET /api/inventory/operations/reorder): tedarikçi bazında, kritik
+stok + son satışlara göre beklenen talebi karşılayacak sipariş miktarını paket adedine yuvarlayarak ve tahmini maliyetle
+gösterir. Hiçbir kaydı değiştirmez.
 
 ### Trendyol entegrasyonu
 Varsayılan olarak **kapalıdır**. `TRENDYOL_SELLER_ID`, `TRENDYOL_API_KEY`, `TRENDYOL_API_SECRET`
