@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22.6-339933)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B-336791)
-![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
 
 Open-source product, stock and multi-channel sales management (web store + Trendyol).
 **PostgreSQL + NestJS API + Next.js Console**, MIT licensed.

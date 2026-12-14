@@ -3,6 +3,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-14
 ### Added
 - Purchase (reorder) suggestions (target 0.3.0): GET /api/inventory/operations/reorder?coverDays=30&lookbackDays=30
   suggests, per supplier, how much to order so each variant reaches its critical quantity plus the expected demand
@@ -26,6 +28,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
   decorators (scripts/api-routes.mjs --write); apps/api/test/api-docs.test.ts fails when the table is stale.
 - Tests: planner unit tests, a PostgreSQL integration test (lookback window, package rounding, no writes) and a
   console response-parser test.
+
+### Fixed (CI and robustness, since 0.2.0)
+- CI: canonical temporary paths in the Windows file tests; GitHub Actions updated to v5.
+- Desktop launcher: accepts any Desktop folder inside the current user profile; launcher test fixtures start from
+  the canonical temporary directory.
+- Local scripts: neutral identifier names; stop-local.ps1 uses ASCII punctuation so Windows PowerShell 5.1 parses
+  the BOM-less file.
+- Privacy scan: also flags legacy prefixed identifiers.
 
 ## [0.2.0] - 2026-12-14
 First stable 0.2 release. It contains everything in 0.2.0-rc.1 and 0.2.0-rc.2 plus:
