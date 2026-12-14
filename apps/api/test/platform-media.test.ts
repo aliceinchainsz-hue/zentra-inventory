@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp,readFile,readdir,rm } from 'node:fs/promises';
+import { mkdtemp,readFile,readdir,realpath,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join,resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -18,7 +18,8 @@ test('managed image validation accepts real PNG, rejects corrupt CRC, wrong type
  for(const [data,type] of [[corrupt,'image/png'],[fixture,'image/jpeg'],[Buffer.from('<svg onload="alert(1)"></svg>'),'image/png'],[fixture.subarray(0,fixture.length-1),'image/png']] as const)assert.throws(()=>imageKind(data,type));
 });
 test('identical concurrent uploads deduplicate atomically and reopened file bytes match the content hash',async()=>{
- const root=await mkdtemp(join(tmpdir(),'zn-managed-image-test-')),old=settings.companyFilesRoot;
+ // Canonical path: Windows runners expose TEMP as an 8.3 short path (RUNNER~1) that the realpath check rejects.
+ const base=await realpath(tmpdir()),root=await realpath(await mkdtemp(join(base,'zn-managed-image-test-'))),old=settings.companyFilesRoot;
  settings.companyFilesRoot=root;
  const companyId='a7cb1858-1e5d-4a1d-a682-9d3f5d9cd3dd';
  try{
@@ -28,7 +29,7 @@ test('identical concurrent uploads deduplicate atomically and reopened file byte
   assert.deepEqual(await readdir(dir),[name]);
   const reopened=await readCompanyImage(dir,name);assert.deepEqual(reopened.bytes,fixture);assert.equal(createHash('sha256').update(reopened.bytes).digest('hex'),a.sha256);
   await assert.rejects(()=>readCompanyImage(dir,'../outside.png'));
- }finally{settings.companyFilesRoot=old;assert.ok(resolve(root).startsWith(resolve(tmpdir())+'\\')||resolve(root).startsWith(resolve(tmpdir())+'/'));assert.match(root,/zn-managed-image-test-/);await rm(root,{recursive:true});}
+ }finally{settings.companyFilesRoot=old;assert.ok(resolve(root).startsWith(base+'\\')||resolve(root).startsWith(base+'/'));assert.match(root,/zn-managed-image-test-/);await rm(root,{recursive:true});}
 });
 test('Trendyol price payload uses channel price while legacy row fallback remains compatible',()=>{
  assert.deepEqual(trendyolWirePrices({price_cents:10000,list_price_cents:12000,trendyol_price_cents:15000,trendyol_list_price_cents:18000}),{salePrice:150,listPrice:180});

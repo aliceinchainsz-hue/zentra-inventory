@@ -4,10 +4,10 @@ import { resolve } from 'node:path';
 import { companyId, ZENTRA_COMPANY_ID } from './company-boundary.js';
 const types: Record<string, string> = { png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp', avif:'image/avif', gif:'image/gif' };
 export class CompanyFileUnavailable extends Error { constructor() { super('COMPANY_FILE_UNAVAILABLE'); } }
-export function imageRoot(id: string, filesRoot: string | undefined, legacyNhImages: string): string {
+export function imageRoot(id: string, filesRoot: string | undefined, legacyImages: string): string {
   id = companyId(id);
   if (filesRoot) return resolve(filesRoot, id, 'images');
-  if (id === ZENTRA_COMPANY_ID) return resolve(legacyNhImages);
+  if (id === ZENTRA_COMPANY_ID) return resolve(legacyImages);
   throw new CompanyFileUnavailable();
 }
 export async function readCompanyImage(root: string, filename: string): Promise<{ bytes: Buffer; type: string }> {

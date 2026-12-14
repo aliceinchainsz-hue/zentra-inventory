@@ -1,2 +1,5 @@
 blank_issues_enabled: false
-# Security vulnerabilities: please report privately as described in SECURITY.md.
+contact_links:
+  - name: Security vulnerability / Güvenlik açığı
+    url: https://github.com/aliceinchainsz-hue/zentra-inventory/security/advisories/new
+    about: Please report vulnerabilities privately (see SECURITY.md).
