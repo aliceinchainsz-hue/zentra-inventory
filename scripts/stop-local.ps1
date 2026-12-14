@@ -206,7 +206,7 @@ foreach($znRecord in ($znRecords | Sort-Object @{Expression={if($_.name -eq 'wor
   finally {[void][ZnLocalConsoleControl]::FreeConsole()}
 }
 
-foreach($znResult in $znResults){Write-Host "$($znResult.name) (PID $($znResult.pid)): $($znResult.status) — $($znResult.reason)"}
+foreach($znResult in $znResults){Write-Host "$($znResult.name) (PID $($znResult.pid)): $($znResult.status) - $($znResult.reason)"}
 if((Get-ZnStateHash $znStateFile) -ne $znInitialStateHash){throw 'Süreç kayıt dosyası işlem sırasında değişti. Güncel kayıtlar korundu; kapanış doğrulanamadı.'}
 if(@($znResults | Where-Object status -EQ 'unconfirmed').Count){throw 'Bazı uygulama süreçlerinin güvenli kapanışı doğrulanamadı. Kayıt dosyası korundu; yeniden başlatmadan önce kayıt ve konsol kimliklerini inceleyin.'}
 Write-Host 'Kayıtlı uygulama süreçlerinin kapandığı doğrulandı. Süreç kayıtları, PostgreSQL ve kalıcı veriler korunuyor.'
