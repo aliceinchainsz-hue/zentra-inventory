@@ -21,6 +21,8 @@ export const RULES = [
   { id: 'tr-mobile-phone', re: /(?<![\w.+])(?:\+90|0090|0)[\s.-]?\(?5\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)/g },
   { id: 'personal-email', re: /[A-Za-z0-9._%+-]+@(?:gmail|googlemail|hotmail|outlook|live|msn|yahoo|icloud|yandex)\.(?:com(?:\.tr)?|tr)\b/gi },
   { id: 'windows-machine-sid', re: /S-1-5-21-\d{6,}-\d{6,}-\d{6,}-\d+/g },
+  // Legacy prefixed identifiers and the bare two-letter token, built from parts so this file never matches itself.
+  { id: 'legacy-prefixed-identifier', re: new RegExp('(?:^|[^A-Za-z])(?:' + ['n','h'].join('') + '[A-Z_-]|' + ['N','h'].join('') + '[A-Z]|' + ['N','H'].join('') + '[A-Z_])' + '|[A-Za-z](?:' + ['n','h'].join('') + '|' + ['N','h'].join('') + ')[A-Z]' + '|(?:^|[^A-Za-z0-9_])(?:' + ['n','h'].join('') + '|' + ['N','H'].join('') + '|' + ['N','h'].join('') + '|' + ['n','H'].join('') + ')(?![A-Za-z0-9_])', 'g') },
   { id: 'trendyol-seller-id', re: /(?:supplier|seller|brand|merchant)[_-]?id['"\]]?\s*(?:[:=]|=>|,)\s*['"]?(\d{4,})\b/gi },
 ];
 
@@ -52,6 +54,12 @@ function trackedFiles() {
 export const OWN_REPOSITORY_REFERENCE = /(?:github\.com[\/:][A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\/zentra-inventory(?:\.git)?(?![\w-])|(?:\d+\+)?[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?@users\.noreply\.github\.com(?![\w.-]))/gi;
 export function maskOwnRepositoryReferences(line) { return line.replace(OWN_REPOSITORY_REFERENCE, 'repository-reference'); }
 
+// npm integrity values ("integrity": "sha512-<base64>") are random base64 text and can contain any letter pair.
+function insideIntegrityHash(line, index, length) {
+  for (const m of line.matchAll(/"integrity":\s*"sha(?:1|256|384|512)-[A-Za-z0-9+/=]+"/g)) if (index >= m.index && index + length <= m.index + m[0].length) return true;
+  return false;
+}
+
 export function scanText(text, file, allowlist = []) {
   const findings = [];
   const lines = text.split(/\r?\n/);
@@ -62,6 +70,7 @@ export function scanText(text, file, allowlist = []) {
       for (const m of line.matchAll(rule.re)) {
         if (rule.user && NEUTRAL_USERS.has(m[rule.user])) continue;
         const match = m[0].trim();
+        if (rule.id === 'legacy-prefixed-identifier' && insideIntegrityHash(rawLine, m.index, m[0].length)) continue;
         if (allowlist.some(a => a.rule === rule.id && match.includes(a.match) && (!a.file || a.file === file))) continue;
         findings.push({ file, line: index + 1, rule: rule.id, match: match.length > 80 ? match.slice(0, 77) + '...' : match });
       }

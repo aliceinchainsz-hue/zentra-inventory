@@ -40,3 +40,14 @@ test('own repository references are exempt for any owner; other traces on the sa
   assert.deepEqual(rules('https://github.com/' + o + '/zentra-finance'), ['legacy-trace']);
   assert.deepEqual(rules('https://github.com/' + o + '/zentra-inventoryx'), ['legacy-trace']);
 });
+test('privacy scan flags legacy prefixed identifiers and the bare legacy token, but not ordinary words or integrity hashes', () => {
+  const p = j('n', 'h'), P = p.toUpperCase(), C = p[0].toUpperCase() + p[1];
+  for (const bad of ['const ' + p + 'Record = 1;', '$' + p + 'StateFile', 'Quote-' + P + 'Argument', 'Invoke-' + C + 'Inspection',
+    'legacy' + C + 'Images', p + '_root', p + '-root', 'see ' + p + ' here', '(' + P + ')', p[0] + p[1].toUpperCase() + ' x'])
+    assert.deepEqual(rules(bad), ['legacy-prefixed-identifier'], bad);
+  for (const ok of ['inherited value', 'enhancement', 'onHover', 'button, input', 'withinHorizon', p + 'x lower continuation'])
+    assert.deepEqual(rules(ok), [], ok);
+  const hash = '"integrity": "sha512-iyRrM1Pzy9GFMDLsXn1iHUm18' + p + 'KnNMWscjmp4+hpafcZjrr2WbT==",';
+  assert.deepEqual(rules(hash), []);
+  assert.deepEqual(rules(hash + ' $' + p + 'Record'), ['legacy-prefixed-identifier']);
+});
