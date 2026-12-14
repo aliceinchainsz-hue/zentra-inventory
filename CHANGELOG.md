@@ -10,6 +10,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
   the unit cost. Read-only (READ ONLY transaction, no writes), rule REORDER-COVER-v1, pure planner in
   apps/api/src/reorder-plan.ts. Console: "Satın alma önerileri" panel on the inventory operations page with a
   copyable per-supplier list.
+- Stock valuation (target 0.3.0): GET /api/inventory/operations/valuation values physical stock at the unit cost
+  stored in variant details, per variant and supplier, plus value at website price; variants without a unit cost
+  are reported separately instead of as zero. Read-only (READ ONLY transaction), rule STOCK-VALUE-UNIT-COST-v1,
+  pure calculation in apps/api/src/stock-valuation.ts. Console: "Stok değeri" panel on the inventory operations page.
+- docs/API.md: HTTP API reference with conventions, areas and a table of all routes generated from the controller
+  decorators (scripts/api-routes.mjs --write); apps/api/test/api-docs.test.ts fails when the table is stale.
 - Tests: planner unit tests, a PostgreSQL integration test (lookback window, package rounding, no writes) and a
   console response-parser test.
 

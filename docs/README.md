@@ -9,3 +9,4 @@
 | [PUBLISHING.md](PUBLISHING.md) | Pre-release checklist (OWNER placeholders, version, scans) |
 | [history/](history/README.md) | Dated internal notes kept for reference only |
 | [../CHANGELOG.md](../CHANGELOG.md) | Release notes |
+| [API.md](API.md) | HTTP API reference (all routes, generated from the controllers) |
