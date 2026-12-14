@@ -114,7 +114,9 @@ test('cache policy rejects arbitrary roots, exclusions, extensions, limits and e
   for (const mutate of [value => { value.directory += '.evil'; }, value => { value.allowedExtensions.push('.js'); }, value => { value.maximumFiles++; }, value => { value.maximumBytes++; }, value => { value.excludedRelativeRoots = ['*']; }, value => { value.format += '.other'; }]) { const candidate = structuredClone(manifest.runtimeCache); mutate(candidate); assert.throws(() => validateRuntimeCachePolicy(candidate, expected)); }
 });
 
-const fixtureParent = path.join(os.tmpdir(), 'zentra-desktop-launcher-fixtures');
+// Windows runners expose TEMP as an 8.3 short path (RUNNER~1); the scanner compares realpath() with the
+// path itself, so fixtures start from the canonical temporary directory when it can be resolved.
+const fixtureParent = path.join(await fs.realpath(os.tmpdir()).catch(() => os.tmpdir()), 'zentra-desktop-launcher-fixtures');
 const ownerRoutes = { '/page': 'app/page.js', '/api/e2e-identity/route': 'app/api/e2e-identity/route.js' }, pageOwner = sha256(Buffer.from('/page')), routeOwner = sha256(Buffer.from('/api/e2e-identity/route'));
 const fakeAttributeGate = async paths => ({ method: 'test-attribute-gate', pathsValidated: paths.length, reparsePoints: 0 });
 async function fixture() {
