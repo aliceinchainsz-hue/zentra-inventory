@@ -95,25 +95,25 @@ Assert-Guard (@($sourceAst.FindAll({param($node) $node -is [Management.Automatio
 $nodeDefinitions=@($sourceAst.FindAll({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq 'Get-ZnNodeExecutable'},$true))
 Assert-Guard ($nodeDefinitions.Count -eq 1) 'One independently testable Node discovery function exists'
 . ([ScriptBlock]::Create($nodeDefinitions[0].Extent.Text))
-$script:nhDiscoveryApplications=@()
-$script:nhDiscoveryItem=$null
-$script:nhDiscoveryMissing=$false
-$script:nhDiscoveryCalls=@()
+$script:znDiscoveryApplications=@()
+$script:znDiscoveryItem=$null
+$script:znDiscoveryMissing=$false
+$script:znDiscoveryCalls=@()
 function Get-Command {
   param([string]$Name,[object]$CommandType,[object]$ErrorAction)
   if($Name -cne 'node' -or [string]$CommandType -cne 'Application' -or [string]$ErrorAction -cne 'Stop'){throw 'Unexpected mock command discovery.'}
-  $script:nhDiscoveryCalls+=@{kind='command';name=$Name}
-  return $script:nhDiscoveryApplications
+  $script:znDiscoveryCalls+=@{kind='command';name=$Name}
+  return $script:znDiscoveryApplications
 }
 function Get-Item {
   param([string]$LiteralPath,[switch]$Force,[object]$ErrorAction)
   if(!$Force -or [string]$ErrorAction -cne 'Stop'){throw 'Unexpected mock file discovery.'}
-  $script:nhDiscoveryCalls+=@{kind='file';path=$LiteralPath}
-  if($script:nhDiscoveryMissing){throw 'Mock executable does not exist.'}
-  return $script:nhDiscoveryItem
+  $script:znDiscoveryCalls+=@{kind='file';path=$LiteralPath}
+  if($script:znDiscoveryMissing){throw 'Mock executable does not exist.'}
+  return $script:znDiscoveryItem
 }
 function Set-NodeDiscoveryFixture([object[]]$Applications,[object]$Item,[bool]$Missing=$false) {
-  $script:nhDiscoveryApplications=$Applications;$script:nhDiscoveryItem=$Item;$script:nhDiscoveryMissing=$Missing;$script:nhDiscoveryCalls=@()
+  $script:znDiscoveryApplications=$Applications;$script:znDiscoveryItem=$Item;$script:znDiscoveryMissing=$Missing;$script:znDiscoveryCalls=@()
 }
 function Test-NodeDiscoveryRefused {
   try { [void](Get-ZnNodeExecutable);return $false } catch {return $true}
@@ -124,14 +124,14 @@ $nativeItem=[pscustomobject]@{FullName=$firstNode;PSIsContainer=$false;Attribute
 Set-NodeDiscoveryFixture @([pscustomobject]@{Source=$firstNode},[pscustomobject]@{Source=$secondNode}) $nativeItem
 $selected=Get-ZnNodeExecutable
 Assert-Guard ($selected -is [string] -and $selected -ceq $firstNode) 'Multiple installed Node matches select exactly the first native executable'
-Assert-Guard ($script:nhDiscoveryCalls.Count -eq 2 -and $script:nhDiscoveryCalls[1].path -ceq $firstNode) 'Only the selected exact native executable is checked'
+Assert-Guard ($script:znDiscoveryCalls.Count -eq 2 -and $script:znDiscoveryCalls[1].path -ceq $firstNode) 'Only the selected exact native executable is checked'
 Assert-Guard ($null -eq (Get-ZnIdentityError $record (New-IdentityFixture) $services.api $selected $ownerSid)) 'Discovered first executable matches the recorded service identity'
 Set-NodeDiscoveryFixture @() $nativeItem
 Assert-Guard (Test-NodeDiscoveryRefused) 'Empty native discovery refuses before any signal'
 foreach($invalidSource in @($null,'','node.exe','C:node.exe','C:\Program Files\nodejs\node.cmd','C:\Program Files\nodejs\other.exe',@($firstNode,$secondNode),123)) {
   Set-NodeDiscoveryFixture @([pscustomobject]@{Source=$invalidSource},[pscustomobject]@{Source=$firstNode}) $nativeItem
   Assert-Guard (Test-NodeDiscoveryRefused) 'Malformed relative nonnative or multivalued first source refuses rather than falling back'
-  Assert-Guard ($script:nhDiscoveryCalls.Count -eq 1) 'Invalid first source never reaches filesystem probing'
+  Assert-Guard ($script:znDiscoveryCalls.Count -eq 1) 'Invalid first source never reaches filesystem probing'
 }
 foreach($invalidItem in @($null,[pscustomobject]@{FullName=$firstNode;PSIsContainer=$true;Attributes=[IO.FileAttributes]::Directory},[pscustomobject]@{FullName=$firstNode;PSIsContainer=$false;Attributes=[IO.FileAttributes]::ReparsePoint},[pscustomobject]@{FullName=$secondNode;PSIsContainer=$false;Attributes=[IO.FileAttributes]::Normal},[pscustomobject]@{FullName='node.exe';PSIsContainer=$false;Attributes=[IO.FileAttributes]::Normal})) {
   Set-NodeDiscoveryFixture @([pscustomobject]@{Source=$firstNode}) $invalidItem

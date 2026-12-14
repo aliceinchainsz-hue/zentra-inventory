@@ -14,11 +14,11 @@ $runtimeRoot = Join-Path $repoRoot '.local\desktop-runtime'
 $result = $null
 $startedSupervisor = $false
 
-function Quote-NHArgument([string]$Value) {
+function Quote-ZentraArgument([string]$Value) {
   if ($Value.Contains('"') -or $Value.Contains("`r") -or $Value.Contains("`n")) { throw 'Beklenmeyen dosya yolu.' }
   return '"' + $Value + '"'
 }
-function Invoke-NHInspection([string]$Label) {
+function Invoke-ZentraInspection([string]$Label) {
   $file = Join-Path $runtimeRoot "requests\$requestId-$Label.json"
   & $nodePath (Join-Path $PSScriptRoot 'desktop-launcher.mjs') inspect --manifest $ManifestPath --result $file | Out-Null
   $native = $LASTEXITCODE
@@ -41,7 +41,7 @@ try {
   try { $mutexHeld = $launchMutex.WaitOne([TimeSpan]::FromSeconds(150)) } catch [Threading.AbandonedMutexException] { $mutexHeld = $true }
   if (-not $mutexHeld) { throw 'Başka bir depo açılışı sürüyor. Biraz sonra tekrar deneyin.' }
   New-Item -ItemType Directory -Path (Join-Path $runtimeRoot 'requests') -Force | Out-Null
-  $inspection = Invoke-NHInspection 'before'
+  $inspection = Invoke-ZentraInspection 'before'
   if ($inspection.native -eq 10 -and $inspection.value.decision.action -eq 'start-owned') {
     $samples = @()
     $resourceReady = $false
@@ -61,7 +61,7 @@ try {
     $runId = [guid]::NewGuid().ToString()
     $readyFile = Join-Path $runtimeRoot "requests\$requestId-ready.json"
     $entry = Join-Path $PSScriptRoot 'desktop-launcher.mjs'
-    $arguments = @((Quote-NHArgument $entry),'serve','--manifest',(Quote-NHArgument $ManifestPath),'--result',(Quote-NHArgument $readyFile),'--run-id',$runId)
+    $arguments = @((Quote-ZentraArgument $entry),'serve','--manifest',(Quote-ZentraArgument $ManifestPath),'--result',(Quote-ZentraArgument $readyFile),'--run-id',$runId)
     # Keep this exact process object. No rediscovery/adoption by PID occurs.
     $supervisor = Start-Process -FilePath $nodePath -ArgumentList $arguments -WorkingDirectory $repoRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runtimeRoot "requests\$requestId-supervisor.out.log") -RedirectStandardError (Join-Path $runtimeRoot "requests\$requestId-supervisor.err.log")
     $startedSupervisor = $true
@@ -76,7 +76,7 @@ try {
     if (-not (Test-Path -LiteralPath $readyFile)) { throw "Depo açılışı doğrulanamadı; çalışan süreçler korunuyor. Kaydı inceleyin: $runtimeRoot" }
     $ready = Get-Content -LiteralPath $readyFile -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($ready.status -ne 'ready' -or $ready.runId -ne $runId -or $ready.releaseId -ne $inspection.value.releaseId) { throw 'Depo açılış kimliği eşleşmedi; süreçler korunuyor.' }
-    $inspection = Invoke-NHInspection 'after'
+    $inspection = Invoke-ZentraInspection 'after'
   }
   if ($inspection.native -ne 0 -or $inspection.value.decision.action -ne 'reuse') {
     $code = $inspection.value.decision.code

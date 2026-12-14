@@ -128,22 +128,22 @@ function Get-ZnStateHash([string]$Path) {
   return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes($Path)))
 }
 
-$nhProjectRoot=Split-Path -Parent $PSScriptRoot
-$nhStateFile=Join-Path $nhProjectRoot '.local/services.json'
-if(!(Test-Path -LiteralPath $nhStateFile -PathType Leaf)){Write-Host 'Kaydedilmiş yerel uygulama süreci yok.';exit 0}
+$znProjectRoot=Split-Path -Parent $PSScriptRoot
+$znStateFile=Join-Path $znProjectRoot '.local/services.json'
+if(!(Test-Path -LiteralPath $znStateFile -PathType Leaf)){Write-Host 'Kaydedilmiş yerel uygulama süreci yok.';exit 0}
 if($MyInvocation.InvocationName -eq '.' -or !(Test-ZnDedicatedFileHost ([Environment]::GetCommandLineArgs()) $PSCommandPath)){
   throw 'Durdurma aracını ayrı bir oturumda çalıştırın: pwsh -NoProfile -File scripts/stop-local.ps1'
 }
-$nhInitialStateHash=Get-ZnStateHash $nhStateFile
-$nhRecords=@(Get-Content -LiteralPath $nhStateFile -Raw | ConvertFrom-Json)
-$nhServices=Get-ZnServiceDefinitions $nhProjectRoot
-if($nhRecords.Count -gt 4){throw 'Beklenmeyen sayıda süreç kaydı var; hiçbir sinyal gönderilmedi.'}
-foreach($nhRecord in $nhRecords){$nhRecordError=Get-ZnRecordError $nhRecord $nhServices;if($nhRecordError){throw $nhRecordError}}
-if(@($nhRecords | Group-Object name | Where-Object Count -GT 1).Count -or @($nhRecords | Group-Object pid | Where-Object Count -GT 1).Count){throw 'Tekrarlanan süreç kayıtları var; hiçbir sinyal gönderilmedi.'}
-if(!$nhRecords.Count){Write-Host 'Kaydedilmiş yerel uygulama süreci yok.';exit 0}
-$nhNodePath=Get-ZnNodeExecutable
-$nhOwnerSid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-$nhHelperPid=[uint32]$PID
+$znInitialStateHash=Get-ZnStateHash $znStateFile
+$znRecords=@(Get-Content -LiteralPath $znStateFile -Raw | ConvertFrom-Json)
+$znServices=Get-ZnServiceDefinitions $znProjectRoot
+if($znRecords.Count -gt 4){throw 'Beklenmeyen sayıda süreç kaydı var; hiçbir sinyal gönderilmedi.'}
+foreach($znRecord in $znRecords){$znRecordError=Get-ZnRecordError $znRecord $znServices;if($znRecordError){throw $znRecordError}}
+if(@($znRecords | Group-Object name | Where-Object Count -GT 1).Count -or @($znRecords | Group-Object pid | Where-Object Count -GT 1).Count){throw 'Tekrarlanan süreç kayıtları var; hiçbir sinyal gönderilmedi.'}
+if(!$znRecords.Count){Write-Host 'Kaydedilmiş yerel uygulama süreci yok.';exit 0}
+$znNodePath=Get-ZnNodeExecutable
+$znOwnerSid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$znHelperPid=[uint32]$PID
 
 Add-Type -TypeDefinition @'
 using System;
@@ -171,42 +171,42 @@ public static class ZnLocalConsoleControl {
 }
 '@
 
-$nhResults=@()
-$nhInterruptedPids=@{}
-foreach($nhRecord in ($nhRecords | Sort-Object @{Expression={if($_.name -eq 'worker'){0}else{1}}})){
-  $nhState=Get-ZnProcessState $nhRecord $nhServices $nhNodePath $nhOwnerSid
-  if($nhState.state -eq 'absent'){$nhResults+=[pscustomobject]@{name=$nhRecord.name;pid=$nhRecord.pid;status='already-stopped';reason=$nhState.reason};continue}
-  if($nhState.state -ne 'verified'){$nhResults+=[pscustomobject]@{name=$nhRecord.name;pid=$nhRecord.pid;status='unconfirmed';reason=$nhState.reason};continue}
-  if($nhInterruptedPids.ContainsKey([uint32]$nhRecord.pid)){
-    Wait-ZnRecordedExit $nhRecord $WaitSeconds
-    $nhExit=Get-ZnExitStatus (Get-ZnProcessState $nhRecord $nhServices $nhNodePath $nhOwnerSid)
-    $nhResults+=[pscustomobject]@{name=$nhRecord.name;pid=$nhRecord.pid;status=$nhExit.status;reason=$nhExit.reason}
+$znResults=@()
+$znInterruptedPids=@{}
+foreach($znRecord in ($znRecords | Sort-Object @{Expression={if($_.name -eq 'worker'){0}else{1}}})){
+  $znState=Get-ZnProcessState $znRecord $znServices $znNodePath $znOwnerSid
+  if($znState.state -eq 'absent'){$znResults+=[pscustomobject]@{name=$znRecord.name;pid=$znRecord.pid;status='already-stopped';reason=$znState.reason};continue}
+  if($znState.state -ne 'verified'){$znResults+=[pscustomobject]@{name=$znRecord.name;pid=$znRecord.pid;status='unconfirmed';reason=$znState.reason};continue}
+  if($znInterruptedPids.ContainsKey([uint32]$znRecord.pid)){
+    Wait-ZnRecordedExit $znRecord $WaitSeconds
+    $znExit=Get-ZnExitStatus (Get-ZnProcessState $znRecord $znServices $znNodePath $znOwnerSid)
+    $znResults+=[pscustomobject]@{name=$znRecord.name;pid=$znRecord.pid;status=$znExit.status;reason=$znExit.reason}
     continue
   }
   try {
     [void][ZnLocalConsoleControl]::FreeConsole()
-    if(![ZnLocalConsoleControl]::AttachConsole([uint32]$nhRecord.pid)){throw "Konsola bağlanılamadı (Windows hata kodu $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))."}
+    if(![ZnLocalConsoleControl]::AttachConsole([uint32]$znRecord.pid)){throw "Konsola bağlanılamadı (Windows hata kodu $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))."}
     if(![ZnLocalConsoleControl]::SetConsoleCtrlHandler([IntPtr]::Zero,$true)){throw 'Durdurma yardımcısının konsol işleyicisi hazırlanamadı; sinyal gönderilmedi.'}
-    $nhMembers=@(Get-ZnConsoleMembers)
-    $nhVerified=@(Get-ZnVerifiedPids $nhRecords $nhServices $nhNodePath $nhOwnerSid)
-    if(!(Test-ZnConsoleMembership $nhMembers $nhRecord.pid $nhHelperPid $nhVerified @($nhInterruptedPids.Keys))){throw 'Konsolda doğrulanmamış veya daha önce kesme gönderilmiş bir süreç var; sinyal gönderilmedi.'}
-    $nhRecheckedMembers=@(Get-ZnConsoleMembers)
-    $nhVerifiedAgain=@(Get-ZnVerifiedPids $nhRecords $nhServices $nhNodePath $nhOwnerSid)
-    if(@(Compare-Object ($nhMembers | Sort-Object) ($nhRecheckedMembers | Sort-Object)).Count -or !(Test-ZnConsoleMembership $nhRecheckedMembers $nhRecord.pid $nhHelperPid $nhVerifiedAgain @($nhInterruptedPids.Keys))){throw 'Konsol kimlikleri değişti; sinyal gönderilmedi.'}
-    if((Get-ZnStateHash $nhStateFile) -ne $nhInitialStateHash){throw 'Süreç kayıt dosyası değişti; sinyal gönderilmedi.'}
+    $znMembers=@(Get-ZnConsoleMembers)
+    $znVerified=@(Get-ZnVerifiedPids $znRecords $znServices $znNodePath $znOwnerSid)
+    if(!(Test-ZnConsoleMembership $znMembers $znRecord.pid $znHelperPid $znVerified @($znInterruptedPids.Keys))){throw 'Konsolda doğrulanmamış veya daha önce kesme gönderilmiş bir süreç var; sinyal gönderilmedi.'}
+    $znRecheckedMembers=@(Get-ZnConsoleMembers)
+    $znVerifiedAgain=@(Get-ZnVerifiedPids $znRecords $znServices $znNodePath $znOwnerSid)
+    if(@(Compare-Object ($znMembers | Sort-Object) ($znRecheckedMembers | Sort-Object)).Count -or !(Test-ZnConsoleMembership $znRecheckedMembers $znRecord.pid $znHelperPid $znVerifiedAgain @($znInterruptedPids.Keys))){throw 'Konsol kimlikleri değişti; sinyal gönderilmedi.'}
+    if((Get-ZnStateHash $znStateFile) -ne $znInitialStateHash){throw 'Süreç kayıt dosyası değişti; sinyal gönderilmedi.'}
     # At most one attempt per recorded process, including services sharing a console.
     # Even an ambiguous failed native call must not cause a second interrupt.
-    foreach($nhMember in $nhRecheckedMembers){if($nhMember -ne $nhHelperPid){$nhInterruptedPids[[uint32]$nhMember]=$true}}
+    foreach($znMember in $znRecheckedMembers){if($znMember -ne $znHelperPid){$znInterruptedPids[[uint32]$znMember]=$true}}
     if(![ZnLocalConsoleControl]::GenerateConsoleCtrlEvent(0,0)){throw "Konsol kesme sinyali gönderilemedi (Windows hata kodu $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))."}
     [void][ZnLocalConsoleControl]::FreeConsole()
-    Wait-ZnRecordedExit $nhRecord $WaitSeconds
-    $nhExit=Get-ZnExitStatus (Get-ZnProcessState $nhRecord $nhServices $nhNodePath $nhOwnerSid)
-    $nhResults+=[pscustomobject]@{name=$nhRecord.name;pid=$nhRecord.pid;status=$nhExit.status;reason=$nhExit.reason}
-  } catch {$nhResults+=[pscustomobject]@{name=$nhRecord.name;pid=$nhRecord.pid;status='unconfirmed';reason=$_.Exception.Message}}
+    Wait-ZnRecordedExit $znRecord $WaitSeconds
+    $znExit=Get-ZnExitStatus (Get-ZnProcessState $znRecord $znServices $znNodePath $znOwnerSid)
+    $znResults+=[pscustomobject]@{name=$znRecord.name;pid=$znRecord.pid;status=$znExit.status;reason=$znExit.reason}
+  } catch {$znResults+=[pscustomobject]@{name=$znRecord.name;pid=$znRecord.pid;status='unconfirmed';reason=$_.Exception.Message}}
   finally {[void][ZnLocalConsoleControl]::FreeConsole()}
 }
 
-foreach($nhResult in $nhResults){Write-Host "$($nhResult.name) (PID $($nhResult.pid)): $($nhResult.status) — $($nhResult.reason)"}
-if((Get-ZnStateHash $nhStateFile) -ne $nhInitialStateHash){throw 'Süreç kayıt dosyası işlem sırasında değişti. Güncel kayıtlar korundu; kapanış doğrulanamadı.'}
-if(@($nhResults | Where-Object status -EQ 'unconfirmed').Count){throw 'Bazı uygulama süreçlerinin güvenli kapanışı doğrulanamadı. Kayıt dosyası korundu; yeniden başlatmadan önce kayıt ve konsol kimliklerini inceleyin.'}
+foreach($znResult in $znResults){Write-Host "$($znResult.name) (PID $($znResult.pid)): $($znResult.status) — $($znResult.reason)"}
+if((Get-ZnStateHash $znStateFile) -ne $znInitialStateHash){throw 'Süreç kayıt dosyası işlem sırasında değişti. Güncel kayıtlar korundu; kapanış doğrulanamadı.'}
+if(@($znResults | Where-Object status -EQ 'unconfirmed').Count){throw 'Bazı uygulama süreçlerinin güvenli kapanışı doğrulanamadı. Kayıt dosyası korundu; yeniden başlatmadan önce kayıt ve konsol kimliklerini inceleyin.'}
 Write-Host 'Kayıtlı uygulama süreçlerinin kapandığı doğrulandı. Süreç kayıtları, PostgreSQL ve kalıcı veriler korunuyor.'
