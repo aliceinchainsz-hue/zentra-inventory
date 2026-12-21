@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import './brand-theme.css';
+import './hub-visual.css';
 
 export const metadata: Metadata = {
   title: 'Zentra Inventory · Yönetim',
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="tr"><body className="zentra-console">{children}</body></html>;
+  return <html lang="tr"><body className="zentra-console hub-visual">{children}</body></html>;
 }

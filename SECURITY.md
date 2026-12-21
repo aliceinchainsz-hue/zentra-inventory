@@ -1,13 +1,12 @@
 # Security Policy
 
 ## Supported versions
-Only the latest `main` branch receives security fixes.
+
+The active published release series is 0.3.x. Fixes are developed on main and are available in releases only once a new fixed version is published; upgrade to the latest release. Older series are unsupported.
 
 ## Reporting a vulnerability
-Please **do not** open a public issue. Use GitHub's private vulnerability reporting
-("Security" tab → "Report a vulnerability") at https://github.com/aliceinchainsz-hue/zentra-inventory/security,
-or write to the security contact (GitHub private vulnerability reporting) (set before publishing; see docs/PUBLISHING.md). Include steps to
-reproduce, affected versions and impact. We aim to acknowledge within 7 days.
+
+Do not open a public issue. [Report a vulnerability privately](https://github.com/aliceinchainsz-hue/zentra-inventory/security/advisories/new). Include the affected version, impact and reproduction steps with synthetic data. Do not share credentials, backups or real records. We aim to acknowledge reports within 7 days.
 
 ## Hardening notes
 - Secrets (database, marketplace API keys) are read from environment variables or the
