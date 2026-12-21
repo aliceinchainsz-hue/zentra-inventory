@@ -24,7 +24,7 @@ Open-source product, stock and multi-channel sales management (web store + Trend
 ```
 apps/
   api/        NestJS (Express) REST API + background worker, PostgreSQL via pg
-    migrations/   additive SQL migrations 001-019 (npm run migrate)
+    migrations/   additive SQL migrations 001-020 (npm run migrate)
     src/channels/ marketplace adapters (Trendyol), validation, brand identity
   console/    Next.js admin console (products, variants, stock, shortfalls, receipts, orders, channels)
 packages/
@@ -127,7 +127,7 @@ Ekran görüntüleri (yukarıda) yalnızca sentetik demo verisi içerir.
 
 
 ### Mimari
-- `apps/api`: NestJS REST API ve arka plan işçisi; PostgreSQL, ek-yalnız SQL migration'ları (001-019).
+- `apps/api`: NestJS REST API ve arka plan işçisi; PostgreSQL, ek-yalnız SQL migration'ları (001-020).
 - `apps/console`: Next.js yönetim konsolu (ürün, varyant, stok, stok açıkları, mal kabul, sipariş, kanallar).
 - `packages/publication-contract`: API'nin kullandığı imzalı genel katalog sözleşmesi.
 - `scripts/`: platformlar arası test koşucusu, kurulum/geliştirme yardımcıları, gizlilik taraması;

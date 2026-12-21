@@ -38,6 +38,9 @@ async function fixture(page:Page,options:{holdUpload?:boolean;holdPatch?:boolean
  await page.goto('/');await expect(page.locator('.stats-grid')).toBeVisible();
  const open=async()=>{await page.getByRole('navigation',{name:'Ana menü'}).getByRole('button',{name:'Ürünler',exact:true}).click();const title=page.getByRole('button',{name:'Known photographed product',exact:true});if(await title.getAttribute('aria-expanded')!=='true')await title.click();await page.locator(`[data-product-edit="${productId}"]`).click();await expect(modal(page)).toBeVisible();};
  await open();
+ // Playwright can assign a local file before a dialog's initial read enables this input.
+ // User actions cannot; make all initial photo attempts wait for the same editable state.
+ await expect(photos(page).locator('input[type=file]')).toBeEnabled();
  return {actor,product,uploads,patches,heldUploads,heldPatches,heldDashboards,external,unexpected,errors,reply,open,holdDashboard:()=>{holdDashboard=true;}};
 }
 async function file(page:Page){return {name:'synthetic-new.png',mimeType:'image/png',buffer:Buffer.from(await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=2;canvas.height=3;return canvas.toDataURL('image/png').split(',')[1];}),'base64')};}
