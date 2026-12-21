@@ -179,10 +179,12 @@ body.zentra-console.hub-visual {
   .hub-visual .topbar { flex-wrap:wrap }
 }
 @keyframes hub-inventory-arrival { from {opacity:.76;transform:translateY(8px)} to {opacity:1;transform:none} }
+@keyframes hub-inventory-workspace-in { from {opacity:.8} to {opacity:1} }
 @keyframes hub-inventory-dialog { from {opacity:0;transform:translateY(9px) scale(.984)} to {opacity:1;transform:none} }
 @media (prefers-reduced-motion:no-preference) {
   .hub-visual :is(.login-card,.page-heading,.panel,.stat-card) { animation:hub-inventory-arrival 260ms var(--hub-ease) }
-  .hub-visual dialog[open] { animation:hub-inventory-dialog 255ms var(--hub-ease) }
+  .hub-visual dialog[open]:not(.product-wizard) { animation:hub-inventory-dialog 255ms var(--hub-ease) }
+  .hub-visual dialog.product-wizard[open] { animation:hub-inventory-workspace-in 180ms var(--hub-ease) }
 }
 @media (prefers-reduced-motion:reduce) {
   .hub-visual *, .hub-visual *::before, .hub-visual *::after { animation:none!important;transition:none!important;scroll-behavior:auto!important }
@@ -278,3 +280,8 @@ body.zentra-console.hub-visual {
 }
 .hub-visual .product-wizard :is(.wizard-footer p,.wizard-footer small,.wizard-step-label,.wizard-step-caption) { color:var(--hub-muted) }
 .hub-visual .channel-icon.orange { color:#f5c782;background:#f5c78218 }
+/* Sales carries light-shell selectors with higher specificity; retain readable Hub contrast. */
+body.hub-visual:has(.sales-review-panel) .sidebar .nav-item:not(.active),
+body.hub-visual:has(.sales-review-panel) .page-heading :is(.eyebrow,.muted) { color:var(--hub-muted) }
+body.hub-visual:has(.sales-review-panel) .footer > span:first-child { color:var(--hub-heading) }
+body.hub-visual:has(.sales-review-panel) .topbar .badge.warning { color:#f3d395 }
