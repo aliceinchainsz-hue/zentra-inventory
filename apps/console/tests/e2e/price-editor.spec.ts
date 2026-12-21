@@ -116,8 +116,12 @@ test('price raw departure: whitespace in all four fields is dirty and exact rest
   expect(prompts).toBe(4); await leavePrice(page, 'escape'); await expect(dialog(page)).toHaveCount(0); expect(prompts).toBe(4); expect(await journalBytes(page)).toEqual(before); cleanPrice(state, 0);
 });
 test('price raw departure: clearing the optional list field is a literal unsaved change', async ({ page }) => {
-  const state = await fixture(page); await page.goto('/'); await open(page); const before = await journalBytes(page); await listInput(page).fill(''); let prompts = 0;
-  page.on('dialog', async prompt => { ++prompts; await prompt.dismiss(); }); await leavePrice(page, 'escape'); await expect(dialog(page)).toBeVisible(); await expect(listInput(page)).toHaveValue(''); expect(prompts).toBe(1); expect(await journalBytes(page)).toEqual(before); cleanPrice(state, 0);
+  const state = await fixture(page); await page.goto('/'); await open(page); const before = await journalBytes(page); const input = listInput(page);
+  await expect(input).toBeEnabled(); await expect(input).toHaveValue('110.00'); await input.fill(''); await expect(input).toHaveValue('');
+  let prompts = 0; page.on('dialog', async prompt => { ++prompts; await prompt.dismiss(); });
+  const [confirmation] = await Promise.all([page.waitForEvent('dialog', { timeout: 5000 }), leavePrice(page, 'escape')]);
+  expect(confirmation.type()).toBe('confirm'); await expect(dialog(page)).toBeVisible(); await expect(input).toHaveValue('');
+  expect(prompts).toBe(1); expect(await journalBytes(page)).toEqual(before); cleanPrice(state, 0);
 });
 test('price raw departure: a refreshed current reference does not acknowledge edited prices', async ({ page }) => {
   const state = await fixture(page); await page.goto('/'); await open(page); const before = await journalBytes(page); await fill(page); state.product.version = 9; state.product.variants[0].version = 7;
