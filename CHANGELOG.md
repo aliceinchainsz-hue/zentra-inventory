@@ -12,6 +12,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Security and maintenance
 - Pin external CI actions, avoid persisting checkout credentials, configure dependency-update checks and document the release gates and private vulnerability reporting.
+- Update Next.js to 16.4.5, Zod to 4.6.6 and the Nest Express adapter to 12.7.4 (Multer 2.5.0).
 
 ### Compatibility
 - No database migration, API shape change, marketplace activation, or live data migration is included.
