@@ -71,3 +71,5 @@ steps after the OWNER replacement and then adds the remote.
 - [ ] Trendyol write/ingest flags are `false` in `.env.example` and `docker-compose.yml`
 - [ ] No `.env`, dumps, backups or `evidence/` files tracked (`git ls-files`)
 - [ ] GitHub: enable private vulnerability reporting, branch protection, required CI checks
+
+For every new tag and public release, use the [release acceptance checklist](RELEASE-CHECKLIST.md).
