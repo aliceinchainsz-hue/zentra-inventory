@@ -193,3 +193,54 @@ test('Trendyol tutarı bilinmiyorsa sıfır yerine bilinmiyor gösterilir', asyn
   await expect(page.getByRole('cell', { name: 'Bilinmiyor', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: '₺0,00', exact: true })).toHaveCount(0);
 });
+
+test('Hub visual: glass tokens, real moving selection, reduced motion and narrow layout', async ({ page }, testInfo) => {
+  await mockBackend(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Her şey bir arada.' })).toBeVisible();
+  await expect(page.locator('.panel').first()).toBeVisible();
+  await expect(page.locator('.panel').first()).toHaveCSS('backdrop-filter', 'blur(27px) saturate(1.16)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(21, 26, 32)');
+  await expect(page.locator('.sidebar')).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.12)');
+  expect(await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage)).toContain('zentra-hub-light.svg');
+  const lens = page.locator('.hub-nav-lens');
+  await expect(lens).toHaveCount(1);
+  await expect(lens).toHaveAttribute('aria-hidden', 'true');
+  await expect(lens).toHaveAttribute('data-motion', 'true');
+  await expect(lens).toHaveCSS('pointer-events', 'none');
+  await expect(lens).toHaveCSS('transition-duration', '0.335s, 0.335s, 0.335s, 0.13s');
+  await page.screenshot({ path: testInfo.outputPath('inventory-hub-overview-1440x900.png'), animations: 'disabled' });
+  const before = (await lens.boundingBox())!;
+  await page.getByRole('button', { name: 'Ürünler', exact: true }).click();
+  const inFlight = await lens.evaluate(async node => {
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    return node.getAnimations().some(animation => animation instanceof CSSTransition && animation.transitionProperty === 'translate');
+  });
+  expect(inFlight).toBe(true);
+  await expect(page.getByRole('button', { name: 'Beyaz Keten Gömlek', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ürünler', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.publication-panel')).toHaveCSS('background-image', /linear-gradient/);
+  await expect(page.locator('.catalog-filters')).toHaveCSS('background-color', 'rgba(15, 21, 33, 0.49)');
+  await expect.poll(async () => {
+    const a = await lens.boundingBox();
+    const b = await page.locator('.nav-item[aria-current="page"]').boundingBox();
+    return !!a && !!b && Math.abs(a.y - b.y) < 1 && Math.abs(a.x - b.x) < 1 && Math.abs(a.width - b.width) < 1;
+  }).toBe(true);
+  expect((await lens.boundingBox())!.y).toBeGreaterThan(before.y + 10);
+  await page.screenshot({ path: testInfo.outputPath('inventory-hub-products-1440x900.png'), animations: 'disabled' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(lens).toHaveCSS('transition-duration', '0s');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: testInfo.outputPath('inventory-hub-products-390x844.png'), animations: 'disabled' });
+  await page.locator('.catalog-photo-grid .product-row').first().scrollIntoViewIfNeeded();
+  await expect(page.locator('.catalog-photo-grid .product-row').first()).toHaveCSS('background-image', /linear-gradient/);
+  await expect(page.locator('.catalog-photo-grid .product-thumb').first()).toHaveCSS('background-color', 'rgba(15, 21, 33, 0.49)');
+  await page.screenshot({ path: testInfo.outputPath('inventory-hub-product-card-390x844.png'), animations: 'disabled' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole('button', { name: 'Yeni ürün', exact: true }).click();
+  await expect(page.locator('.product-wizard')).toBeVisible();
+  await expect(page.locator('.product-wizard .wizard-card').first()).toHaveCSS('background-image', /linear-gradient/);
+  await page.screenshot({ path: testInfo.outputPath('inventory-hub-wizard-1440x900.png'), animations: 'disabled' });
+});
