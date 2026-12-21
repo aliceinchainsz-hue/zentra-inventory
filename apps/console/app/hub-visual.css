@@ -1,6 +1,6 @@
 
 /* Visual materials from Zentra Hub v0.1.0; Inventory structure remains unchanged.
-   https://github.com/aliceinchainsz-hue/zentra-hub-community/tree/v0.1.0 */
+   Retain the inventory structure, text, and business behavior. */
 body.zentra-console.hub-visual {
   color-scheme: dark;
   --hub-ink: #ecf0f6;

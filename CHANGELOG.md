@@ -4,6 +4,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-22
+
+### Changed
+- Apply Zentra Hub-inspired smoked glass, cool contrast, compact tables and forms, and a single sliding navigation lens to the console. Preserve current workflow, terminology and data handling.
+- Follow the system reduced-motion preference and ship new screenshots using synthetic data only.
+
+### Security and maintenance
+- Pin external CI actions, avoid persisting checkout credentials, configure dependency-update checks and document the release gates and private vulnerability reporting.
+
+### Compatibility
+- No database migration, API shape change, marketplace activation, or live data migration is included.
+- The repository distributes source. Existing setup and recovery instructions still apply.
+
 ## [0.3.0] - 2026-12-14
 ### Added
 - Purchase (reorder) suggestions (target 0.3.0): GET /api/inventory/operations/reorder?coverDays=30&lookbackDays=30

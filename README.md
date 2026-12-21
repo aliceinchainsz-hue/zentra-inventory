@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22.6-339933)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B-336791)
-![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Version](https://img.shields.io/badge/version-0.3.1-blue)
 
 Open-source product, stock and multi-channel sales management (web store + Trendyol).
 **PostgreSQL + NestJS API + Next.js Console**, MIT licensed.
@@ -15,7 +15,7 @@ Open-source product, stock and multi-channel sales management (web store + Trend
 | --- | --- |
 | ![Console overview with synthetic demo data](docs/assets/console-overview.png) | ![Product list with synthetic demo data](docs/assets/console-products.png) |
 
-<sub>Screenshots use synthetic demo data only; regenerate them with `scripts/capture-readme-screenshots.mjs`.</sub>
+<sub>Zentra Hub-inspired smoked glass, abstract charcoal/steel lighting and a sliding selection lens. Existing workflows and terminology are unchanged. Screenshots use synthetic demo data only; regenerate them with `scripts/capture-readme-screenshots.mjs`.</sub>
 
 
 > 🇹🇷 Türkçe açıklama aşağıdadır. / Turkish section below.
