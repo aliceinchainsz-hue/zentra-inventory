@@ -1,5 +1,7 @@
 # Zentra Inventory
 
+<img src="apps/console/public/zentra-mark.svg" width="52" height="52" alt="Zentra Z mark">
+
 [![CI](https://github.com/aliceinchainsz-hue/zentra-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/aliceinchainsz-hue/zentra-inventory/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22.6-339933)
@@ -15,7 +17,11 @@ Open-source product, stock and multi-channel sales management (web store + Trend
 | --- | --- |
 | ![Console overview with synthetic demo data](docs/assets/console-overview.png) | ![Product list with synthetic demo data](docs/assets/console-products.png) |
 
-<sub>Zentra Hub-inspired smoked glass, abstract charcoal/steel lighting and a sliding selection lens. Existing workflows and terminology are unchanged. Screenshots use synthetic demo data only; regenerate them with `scripts/capture-readme-screenshots.mjs`.</sub>
+<sub>Zentra Hub-inspired smoked glass, abstract charcoal/steel lighting and a sliding selection lens. Existing workflows and terminology are unchanged. Overview and products use synthetic demo data only; regenerate them with `scripts/capture-readme-screenshots.mjs`.</sub>
+
+<img src="docs/assets/console-account-setup.jpg" width="620" alt="Zentra Inventory first-run account setup with empty fields">
+
+<sub>First run: create the local administrator. The fields shown are empty.</sub>
 
 
 > 🇹🇷 Türkçe açıklama aşağıdadır. / Turkish section below.
