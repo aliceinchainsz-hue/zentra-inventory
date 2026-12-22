@@ -232,7 +232,9 @@ test('mobile paging is keyboard usable, keeps focus, bounds rows and avoids hori
 
 test('expired private-list session returns to login without an empty-list success', async ({ page }) => {
   await fixture(page, 'admin', 'expired-products'); await page.goto('/');
-  await expect(page.locator('.login-panel input[type="email"]')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hoş geldiniz', exact: true })).toBeVisible();
+  const email = page.getByRole('textbox', { name: 'E-posta adresi', exact: true });
+  await expect(email).toBeVisible(); await expect(email).toHaveAttribute('type', 'email');
   await expect(page.locator('.app-shell')).toHaveCount(0);
 });
 

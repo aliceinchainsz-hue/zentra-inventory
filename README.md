@@ -1,10 +1,12 @@
 # Zentra Inventory
 
+<img src="apps/console/public/zentra-mark.svg" width="52" height="52" alt="Zentra Z mark">
+
 [![CI](https://github.com/aliceinchainsz-hue/zentra-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/aliceinchainsz-hue/zentra-inventory/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22.6-339933)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B-336791)
-![Version](https://img.shields.io/badge/version-0.3.1-blue)
+![Version](https://img.shields.io/badge/version-0.3.2-blue)
 
 Open-source product, stock and multi-channel sales management (web store + Trendyol).
 **PostgreSQL + NestJS API + Next.js Console**, MIT licensed.
@@ -15,7 +17,11 @@ Open-source product, stock and multi-channel sales management (web store + Trend
 | --- | --- |
 | ![Console overview with synthetic demo data](docs/assets/console-overview.png) | ![Product list with synthetic demo data](docs/assets/console-products.png) |
 
-<sub>Zentra Hub-inspired smoked glass, abstract charcoal/steel lighting and a sliding selection lens. Existing workflows and terminology are unchanged. Screenshots use synthetic demo data only; regenerate them with `scripts/capture-readme-screenshots.mjs`.</sub>
+<sub>Zentra Hub-inspired smoked glass, abstract charcoal/steel lighting and a sliding selection lens. Existing workflows and terminology are unchanged. Overview and products use synthetic demo data only; regenerate them with `scripts/capture-readme-screenshots.mjs`.</sub>
+
+<img src="docs/assets/console-account-setup.jpg" width="620" alt="Zentra Inventory first-run account setup with empty fields">
+
+<sub>First run: create the local administrator. The fields shown are empty.</sub>
 
 
 > 🇹🇷 Türkçe açıklama aşağıdadır. / Turkish section below.
@@ -61,6 +67,7 @@ On first start the API asks for the one-time setup token (`SETUP_TOKEN_FILE`) to
 first administrator.
 
 **Production images** (compiled API + built console): see [Dockerfile.production](Dockerfile.production).
+For a separate Windows loopback build, see [Windows local startup and safe upgrading](docs/WINDOWS-LOCAL.md).
 The API prints a warning when it listens on all interfaces (`HOST=0.0.0.0`); publish it only on
 loopback, inside a container network or behind a TLS reverse proxy.
 

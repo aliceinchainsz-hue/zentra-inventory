@@ -1,0 +1,45 @@
+/* Centered account panel and sizing follow Zentra Hub v0.1.1 glass.css. */
+.hub-visual .hub-account-shell {
+  box-sizing: border-box; min-height: 100svh; display: grid; place-items: center; padding: 20px 16px;
+}
+.hub-visual .hub-account-card {
+  width: min(390px, calc(100vw - 32px)); max-width: 100%; padding: clamp(25px,4vw,46px);
+  display: grid; justify-items: center; gap: 12px; text-align: center; border-radius: 26px;
+  border: 1px solid var(--hub-edge); border-top-color: var(--hub-rim-top);
+  background: var(--hub-glass); box-shadow: var(--hub-shadow);
+  backdrop-filter: blur(27px) saturate(1.16); color: var(--hub-heading);
+}
+.hub-visual .zentra-mark { display: block; flex: 0 0 auto; }
+.hub-visual .hub-account-card > .zentra-mark { margin: 0 auto 3px; }
+.hub-visual .hub-account-brand {
+  margin: 0; color: var(--hub-muted); font-size: 12px; font-weight: 650; letter-spacing: .035em;
+}
+.hub-visual .hub-account-card h1 { margin: 0; font-size: clamp(28px,4.7vw,38px); line-height: 1.15; text-align: center; }
+.hub-visual .hub-account-description { margin: 0; color: var(--hub-muted); font-size: 13px; line-height: 1.45; }
+.hub-visual .hub-account-form { width: 100%; min-width: 0; display: grid; gap: 12px; margin: 6px 0 0; text-align: left; }
+.hub-visual .hub-account-form .field { min-width: 0; margin: 0; }
+.hub-visual .hub-account-form input { min-height: 42px; width: 100%; }
+.hub-visual .hub-account-form .button { width: 100%; min-height: 44px; justify-content: center; gap: 8px; margin-top: 1px; }
+.hub-visual .hub-account-form .notice { margin: 0; overflow-wrap: anywhere; }
+.hub-visual .hub-account-refresh {
+  appearance: none; border: 0; background: transparent; color: var(--hub-muted); font: inherit; font-size: 12px;
+  padding: 6px 4px; min-height: 32px; cursor: pointer; border-radius: 6px;
+}
+.hub-visual .hub-account-refresh:hover:not(:disabled) { color: var(--hub-heading); }
+.hub-visual .hub-account-refresh:focus-visible { outline: 2px solid var(--hub-focus); outline-offset: 3px; }
+.hub-visual .zentra-brand { display: flex; align-items: center; justify-content: flex-start; gap: 9px; }
+.hub-visual .zentra-brand .zentra-brand-text { display: block; color: var(--hub-heading); font: inherit; margin: 0; letter-spacing: inherit; }
+.hub-visual .zentra-brand .zentra-brand-text small { display: block; color: var(--hub-muted); font-size: 9px; margin-top: 3px; letter-spacing: .08em; }
+.hub-visual .sidebar .zentra-brand { font-size: 16px; line-height: 1.2; }
+.hub-visual .sidebar .zentra-brand .zentra-mark { width: 36px; height: 36px; }
+.hub-visual .connection-screen .zentra-brand { justify-content: center; }
+@media (min-width:651px) and (max-width:950px) {
+  .hub-visual .sidebar .zentra-brand { flex-direction: column; text-align: center; gap: 5px; }
+}
+@media (max-width:650px) {
+  .hub-visual .sidebar .zentra-brand .zentra-mark { width: 28px; height: 28px; }
+  .hub-visual .sidebar .zentra-brand .zentra-brand-text small { display: none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hub-visual .hub-account-card { animation: hub-inventory-arrival 260ms var(--hub-ease); }
+}

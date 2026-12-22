@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Zentra Hub">
+<defs>
+ <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#6389b2"/><stop offset=".36" stop-color="#28456a"/><stop offset=".69" stop-color="#182839"/><stop offset="1" stop-color="#151e36"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#f1f8ff" stop-opacity=".92"/><stop offset=".42" stop-color="#a8c5e6" stop-opacity=".54"/><stop offset="1" stop-color="#9a9fdf" stop-opacity=".83"/></linearGradient>
+ <radialGradient id="frost" cx=".18" cy=".05" r=".93"><stop stop-color="#f1f7ff" stop-opacity=".6"/><stop offset=".38" stop-color="#a7c7e4" stop-opacity=".13"/><stop offset="1" stop-color="#781e9a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="letter" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".54" stop-color="#e9f3ff"/><stop offset="1" stop-color="#a7bee1"/></linearGradient>
+ <linearGradient id="fold" x1=".04" x2=".95" y1=".90" y2=".08"><stop stop-color="#6886bd"/><stop offset=".52" stop-color="#a7c8ed"/><stop offset=".82" stop-color="#d4e9fd"/><stop offset="1" stop-color="#eef8ff"/></linearGradient>
+ <linearGradient id="sheen" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".72"/><stop offset="1" stop-color="#e3efff" stop-opacity="0"/></linearGradient>
+ <filter id="drop" x="-.25" y="-.25" width="1.5" height="1.55"><feDropShadow dx="0" dy="3" stdDeviation="2.7" flood-color="#080e1c" flood-opacity=".62"/></filter>
+</defs>
+<path d="M64 3.8C20 3.8 4 13.1 4 64s15.8 60.2 60 60.2S124 114.9 124 64 108 3.8 64 3.8Z" fill="url(#shell)" stroke="url(#rim)" stroke-width="1.8"/>
+<path d="M64 5.8C22 5.8 6.4 14.3 6.4 64S22 122.2 64 122.2 121.6 113.7 121.6 64 106 5.8 64 5.8Z" fill="url(#frost)"/>
+<path d="M11 42C13.5 17 28 8 64 8c29 0 43 6 49 15" fill="none" stroke="url(#sheen)" stroke-width="1.35" stroke-linecap="round" opacity=".82"/>
+<g filter="url(#drop)">
+ <path d="M32 48.5 38.6 36c1.5-2.8 4.3-4.5 7.4-4.5h50L69 48.5Z" fill="url(#letter)"/>
+ <path d="M32 96.5 57 79.5h39L89.4 92c-1.6 2.8-4.3 4.5-7.5 4.5Z" fill="url(#letter)"/>
+ <path d="M32 96.5 40.3 74c.9-2.6 2.7-4.8 5.1-6.4L96 31.5 88 53.1c-1 2.8-2.9 5.2-5.4 6.9Z" fill="url(#fold)"/>
+ <path d="M32.2 96.3 82.6 60C85.1 58.3 87 55.9 88 53.1L95.8 31.7" fill="none" stroke="#edf8ff" stroke-opacity=".60" stroke-width=".65"/>
+</g>
+</svg>

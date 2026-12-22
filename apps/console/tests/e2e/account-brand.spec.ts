@@ -1,0 +1,37 @@
+import { test, expect } from '@playwright/test';
+
+test('Inventory uses the local Hub mark and keeps first-run credential requirements', async ({ page }) => {
+  const origin = 'http://127.0.0.1:' + (process.env.ZENTRA_E2E_CONSOLE_PORT || 3000);
+  const api = process.env.ZENTRA_REAL_API_URL || 'http://127.0.0.1:4100/api';
+  const cors = { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' };
+  let setupRequired = true;
+  await page.route(api + '/auth/status', route => route.fulfill({ json: { setupRequired }, headers: cors }));
+  await page.route(api + '/auth/me', route => route.fulfill({ status: 401, json: {}, headers: cors }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Hesabını oluştur' })).toBeVisible();
+  const card = page.locator('.hub-account-card');
+  const icon = card.locator('img[src="/zentra-mark.svg"]');
+  await expect(icon).toHaveAttribute('alt', '');
+  await expect.poll(() => icon.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+  await expect(page.locator('link[rel="icon"][href="/zentra.ico"]')).toHaveCount(1);
+  const fields = card.locator('form input');
+  expect(await fields.evaluateAll(elements => elements.map(element => (element as HTMLInputElement).name))).toEqual(['name', 'token', 'email', 'password']);
+  const password = card.locator('input[name="password"]');
+  await expect(password).toHaveAttribute('minlength', '12');
+  await expect(password).toHaveAttribute('autocomplete', 'new-password');
+  await expect(card.locator('input[name="token"]')).toHaveAttribute('required', '');
+  const desktop = (await card.boundingBox())!;
+  expect(desktop.width).toBe(390);
+  expect(Math.abs(desktop.x + desktop.width / 2 - 720)).toBeLessThan(1);
+  await page.setViewportSize({ width: 360, height: 760 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await card.locator('input[name="name"]').focus();
+  await page.keyboard.press('Tab');
+  await expect(card.locator('input[name="token"]')).toBeFocused();
+  setupRequired = false;
+  await page.getByRole('button', { name: 'Bağlantı durumunu yeniden kontrol et' }).click();
+  await expect(page.getByRole('heading', { name: 'Hoş geldiniz' })).toBeVisible();
+  await expect(card.locator('input[name="token"]')).toHaveCount(0);
+  await expect(password).toHaveAttribute('autocomplete', 'current-password');
+});
