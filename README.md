@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22.6-339933)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B-336791)
-![Version](https://img.shields.io/badge/version-0.3.1-blue)
+![Version](https://img.shields.io/badge/version-0.3.2-blue)
 
 Open-source product, stock and multi-channel sales management (web store + Trendyol).
 **PostgreSQL + NestJS API + Next.js Console**, MIT licensed.
@@ -61,6 +61,7 @@ On first start the API asks for the one-time setup token (`SETUP_TOKEN_FILE`) to
 first administrator.
 
 **Production images** (compiled API + built console): see [Dockerfile.production](Dockerfile.production).
+For a separate Windows loopback build, see [Windows local startup and safe upgrading](docs/WINDOWS-LOCAL.md).
 The API prints a warning when it listens on all interfaces (`HOST=0.0.0.0`); publish it only on
 loopback, inside a container network or behind a TLS reverse proxy.
 

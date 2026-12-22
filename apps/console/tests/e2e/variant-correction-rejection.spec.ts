@@ -142,7 +142,7 @@ async function clean(state: Fixture, count: number, old: (string | null)[], page
   expect(state.product).toMatchObject({ id: productId, modelCode: 'PROTECTED-MODEL', websitePublished: false, trendyolDesired: false });
 }
 async function admitted(page: Page, state: Fixture, actor: string, role = 'admin') {
-  await expect(page.locator('.login-shell')).toBeVisible(); await expect(dialog(page)).toHaveCount(0); state.actor.id = actor; state.actor.role = role;
+  await expect(page.getByRole('heading', { name: 'Hoş geldiniz', exact: true })).toBeVisible(); await expect(dialog(page)).toHaveCount(0); state.actor.id = actor; state.actor.role = role;
   await page.getByRole('button', { name: 'Bağlantı durumunu yeniden kontrol et', exact: true }).click(); await loaded(page);
 }
 

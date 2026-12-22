@@ -4,6 +4,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-22
+
+### Changed
+- Use the official Zentra Hub Z mark and favicon on sign-in, setup and the console.
+- Center account creation and sign-in in the matching Hub glass style; preserve all existing credentials, validation and local setup policies.
+
 ## [0.3.1] - 2026-12-22
 
 ### Changed
